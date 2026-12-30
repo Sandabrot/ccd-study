@@ -298,6 +298,12 @@ ch12_14_path = os.path.join(DATA_DIR, "ch12_14.json")
 with open(ch12_14_path, "r", encoding="utf-8") as fp:
     CH12_14_DATA = json.load(fp)
 
+overrides_path = os.path.join(DATA_DIR, "verified_overrides.json")
+VERIFIED_OVERRIDES = {}
+if os.path.exists(overrides_path):
+    with open(overrides_path, "r", encoding="utf-8") as fp:
+        VERIFIED_OVERRIDES = json.load(fp)
+
 chapters = []
 questions = []
 handbooks = {}
@@ -590,6 +596,17 @@ $Q_{bù} = P \\cdot (\\tan\\varphi_1 - \\tan\\varphi_2)$ (kVAr).<br>
     },
 ]
 
+# Apply verified citations & answer fixes from data/verified_overrides.json
+applied_overrides = 0
+for q_obj in questions:
+    ov = VERIFIED_OVERRIDES.get(str(q_obj["id"]))
+    if ov:
+        q_obj["ans"] = int(ov["ans"])
+        q_obj["exp"] = ov["exp"]
+        plain_parts = [strip_html(q_obj["q"]), strip_html(q_obj.get("diagram", ""))] + [strip_html(o) for o in q_obj["opts"]] + [strip_html(q_obj["exp"])]
+        q_obj["plain"] = " ".join(p for p in plain_parts if p)
+        applied_overrides += 1
+
 payload = {
     "chapters": chapters,
     "questions": questions,
@@ -607,7 +624,7 @@ theory_total = sum(1 for q in questions if not q["bt"])
 bt_total = sum(1 for q in questions if q["bt"])
 print(f"Built {out_js}")
 print(f"  Chapters : {len(chapters)}")
-print(f"  Questions: {len(questions)} (Ly thuyet: {theory_total} | Bai tap: {bt_total})")
+print(f"  Questions: {len(questions)} (Ly thuyet: {theory_total} | Bai tap: {bt_total} | Verified citations: {applied_overrides})")
 print(f"  Images   : {len(saved_images)} unique PNGs ({sum(saved_images.values()) / 1024:.1f} KB total)")
 print(f"  Data JS  : {os.path.getsize(out_js) / 1024:.1f} KB")
 for c in chapters:
