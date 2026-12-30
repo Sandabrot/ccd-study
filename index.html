@@ -309,6 +309,159 @@ function defaultState() {
   };
 }
 
+// Google sign-in and per-account progress. Leave null until Firestore rules are deployed.
+const firebaseConfig = null;
+const cloud = (() => {
+  let auth, api, db, user, ref, key, pending, busy = false, timer, generation = 0;
+  let status = firebaseConfig ? "Đang kết nối…" : "Lưu trên máy";
+  function report(message) {
+    status = message;
+    document.getElementById("sync").textContent = message;
+    const label = document.getElementById("profileStatus");
+    if (label) label.textContent = message;
+  }
+  function panel() {
+    if (!firebaseConfig) return '<p class="mut">Tiến trình tự lưu trên trình duyệt này. Đồng bộ Google chưa được bật.</p>';
+    return '<p id="profileStatus" class="mut">' + esc(status) + '</p>' +
+      (user ? '<button onclick="cloud.refresh()">Đồng bộ ngay</button> <button onclick="cloud.logout()">Đăng xuất</button>'
+        : '<button class="primary" onclick="cloud.login()" '+(auth ? '' : 'disabled')+'>Đăng nhập bằng Google</button><p class="mut">Dùng cùng tài khoản để tiếp tục học trên máy khác.</p>');
+  }
+  function display(state) {
+    clearTimeout(bankTimer);
+    stopTimer();
+    active = null;
+    s = Object.assign(defaultState(), state);
+    document.body.classList.toggle("dark", !!s.dark);
+    document.getElementById("pane").close();
+    renderMenu();
+    if (s.inQuiz && s.cur?.ids?.length) resume({ restoring: true });
+    else go(0);
+  }
+  function cache() {
+    try { localStorage.setItem(key, JSON.stringify(pending)); }
+    catch { report("Không lưu được trên máy"); }
+  }
+  function saveAccount() {
+    if (!user) return false;
+    pending.payload = JSON.stringify(s);
+    pending.dirty = true;
+    cache();
+    report("Chờ đồng bộ");
+    clearTimeout(timer);
+    timer = setTimeout(refresh, 800);
+    return true;
+  }
+  async function refresh() {
+    if (!user || busy) return;
+    const epoch = generation, target = ref, record = pending;
+    busy = true;
+    report("Đang đồng bộ…");
+    try {
+      const snapshot = await api.getDocFromServer(target);
+      if (epoch !== generation) return;
+      const remote = snapshot.data();
+      const rev = remote?.rev || 0;
+      if (rev !== record.rev && record.dirty && remote?.payload !== record.payload) {
+        if (!confirm("Tiến trình trên tài khoản đã thay đổi. OK để tải bản tài khoản và bỏ thay đổi trên máy. Hủy để xem lựa chọn khác.")) {
+          if (!confirm("Ghi đè bản tài khoản bằng tiến trình trên máy này? Hủy để tạm dừng đồng bộ.")) {
+            report("Có xung đột · Mở Hồ sơ");
+            return;
+          }
+          record.rev = rev;
+        } else record.dirty = false;
+      }
+      if (!record.dirty && rev !== record.rev) {
+        const state = remote ? JSON.parse(remote.payload) : defaultState();
+        Object.assign(record, { rev, payload: JSON.stringify(state) });
+        cache();
+        display(state);
+      }
+      if (!remote && !record.dirty) {
+        const guest = loadState();
+        if ((guest.cur || guest.hist.length || guest.marks.length || Object.keys(guest.ans).length)
+            && confirm("Tài khoản chưa có tiến trình. Sao chép bài học của khách trên máy này vào tài khoản Google?")) {
+          display(guest);
+        }
+        saveAccount();
+      }
+      if (record.dirty) {
+        const payload = record.payload;
+        await api.runTransaction(db, async tx => {
+          const latest = await tx.get(target);
+          if (epoch !== generation || (latest.data()?.rev || 0) !== rev) throw Error("Changed");
+          tx.set(target, { rev: rev + 1, payload });
+        });
+        if (epoch !== generation) return;
+        record.rev = rev + 1;
+        record.dirty = payload !== record.payload;
+        cache();
+      }
+      report(record.dirty ? "Chờ đồng bộ" : "Đã đồng bộ");
+      clearTimeout(timer);
+      if (record.dirty) timer = setTimeout(refresh, 800);
+    } catch (error) {
+      if (epoch !== generation) return;
+      report("Chưa đồng bộ · Thử lại trong Hồ sơ");
+      console.warn(error.code || error.message);
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 30000);
+    } finally {
+      if (epoch === generation) busy = false;
+    }
+  }
+  function change(next) {
+    generation++;
+    clearTimeout(timer);
+    busy = false;
+    const previous = user;
+    user = next;
+    if (!user) {
+      if (previous) display(loadState());
+      report("Lưu trên máy");
+      if (document.getElementById("pane").open) profile();
+      return;
+    }
+    key = STORAGE_KEY + ":" + user.uid;
+    ref = api.doc(db, "ccdProgress", user.uid);
+    pending = { rev: 0, dirty: false, payload: JSON.stringify(defaultState()) };
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (saved?.payload) { JSON.parse(saved.payload); pending = saved; }
+    } catch {}
+    display(JSON.parse(pending.payload));
+    refresh();
+  }
+  async function init() {
+    if (!firebaseConfig) return;
+    try {
+      const [app, login, store] = await Promise.all(["app","auth","firestore"].map(
+        name => import("https://www.gstatic.com/firebasejs/13.5.1/firebase-" + name + ".js")));
+      const instance = app.initializeApp(firebaseConfig);
+      api = { ...login, ...store };
+      db = store.getFirestore(instance);
+      auth = login.getAuth(instance);
+      login.onAuthStateChanged(auth, change);
+      window.addEventListener("online", refresh);
+      window.addEventListener("focus", refresh);
+    } catch { report("Không kết nối được Google · Tải lại trang"); }
+  }
+  async function login() {
+    try {
+      const provider = new api.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await api.signInWithPopup(auth, provider);
+    } catch (e) { report("Đăng nhập chưa thành công · " + e.code); }
+  }
+  async function logout() {
+    if (pending.dirty && !confirm("Còn tiến trình chưa đồng bộ. Bản tạm sẽ được giữ trên máy cho tài khoản này. Vẫn đăng xuất?")) return;
+    try { await api.signOut(auth); }
+    catch { report("Chưa đăng xuất được"); }
+  }
+  return { init, login, logout, refresh, panel, saveAccount,
+    name: () => user?.displayName || user?.email || "Sinh viên CCD",
+    uid: () => user?.uid };
+})();
+
 let s = loadState();
 let tab = 0;
 let active = null; // currently open session on screen (either in-progress or finished review)
@@ -330,7 +483,7 @@ function loadState() {
 
 function save() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    if (!cloud.saveAccount()) localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
   } catch (e) {
     console.warn("Save failed:", e);
   }
@@ -662,8 +815,8 @@ function renderTab(urlParams = null) {
     const items = s.hist.length
       ? s.hist.map(h => `
           <article class="row">
-            <span>${fmtDate(h.at)} · <b>${modeLabel(h.mode)}</b> · Đúng ${h.ok}/${h.total}</span>
-            <label>${h.score}/10</label>
+            <span>${fmtDate(h.at)} · <b>${modeLabel(h.mode)}</b> · Đúng ${Number(h.ok)}/${Number(h.total)}</span>
+            <label>${Number(h.score)}/10</label>
           </article>`).join("")
       : `<article class="mut">Chưa có lượt hoàn thành.</article>`;
 
@@ -880,7 +1033,7 @@ function resume(opts = {}) {
     active.route = active.mode === 5 ? "ThiThu" : active.mode === 2 ? "Flashcard" : "LuyenTap";
   }
   s.inQuiz = true;
-  save();
+  if (!opts.restoring) save();
   drawerOpen = false;
   if (!opts.skipUrl) {
     setUrl(active.route, null, !!opts.replace);
@@ -1195,11 +1348,11 @@ function profile() {
       <strong>Hồ sơ học tập</strong>
       <button onclick="pane.close()">Đóng</button>
     </div>
-    <h2 style="margin:18px 0"><i class="avatar">C</i>Sinh viên CCD</h2>
+    <h2 style="margin:18px 0"><i class="avatar">C</i>${esc(cloud.name())}</h2>
     <progress value="${doneAll}" max="${D.length}"></progress>
     <footer>${doneAll} / ${D.length} đã học (Chương 1 – ${CHAPTERS.length})</footer>
     <p>${okAll} câu đúng · ${pct}% chính xác · Điểm trung bình ${avg}</p>
-    <p class="mut" style="font-size:13px">Toàn bộ tiến độ, câu sai, câu đã lưu và lịch sử thi thử đang được lưu tự động trên trình duyệt này. Bạn có thể xuất file sao lưu để chuyển sang máy khác.</p>
+    ${cloud.panel()}
     <div style="display:grid;gap:8px;margin-top:16px">
       <button class="authlink" onclick="exportBackup()">Xuất file sao lưu tiến độ (.json)</button>
       <button onclick="importBackup()">Khôi phục tiến độ từ file (.json)</button>
@@ -1219,6 +1372,7 @@ function exportBackup() {
 }
 
 function importBackup() {
+  const owner = cloud.uid();
   const inp = document.createElement("input");
   inp.type = "file";
   inp.accept = ".json,application/json";
@@ -1228,6 +1382,7 @@ function importBackup() {
     const reader = new FileReader();
     reader.onload = () => {
       try {
+        if (owner !== cloud.uid()) return;
         const obj = JSON.parse(reader.result);
         s = Object.assign(defaultState(), obj);
         document.body.classList.toggle("dark", !!s.dark);
@@ -1402,6 +1557,7 @@ if (!CAN_PUSH_PATH) {
 
 // Init app from current URL
 applyRouteFromLocation(true);
+cloud.init();
 </script>
 </body>
 </html>
