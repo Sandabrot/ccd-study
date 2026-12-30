@@ -4,6 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CCD Study · Cung cấp điện</title>
+<script>
+(function () {
+  var canPush = location.protocol === "http:" || location.protocol === "https:";
+  if (!canPush) return;
+  var base = "";
+  var p = location.pathname || "/";
+  if (p === "/ccd-study" || p.indexOf("/ccd-study/") === 0) base = "/ccd-study";
+  window.__CCD_BASE = base;
+
+  // Restore clean path redirected from GitHub Pages 404.html BEFORE assets & app boot
+  var restored = null;
+  try {
+    var raw = sessionStorage.getItem("ccd_spa_redirect");
+    if (raw) {
+      sessionStorage.removeItem("ccd_spa_redirect");
+      restored = JSON.parse(raw);
+    }
+  } catch (e) {}
+
+  if (!restored) {
+    var sp = new URLSearchParams(location.search);
+    if (sp.has("__r")) {
+      var r = sp.get("__r") || "";
+      sp.delete("__r");
+      var qStr = sp.toString();
+      restored = { route: r, search: qStr ? "?" + qStr : "", hash: location.hash || "" };
+    }
+  }
+
+  if (restored && typeof restored.route === "string") {
+    var cleanRoute = restored.route.replace(/^\/+|\/+$/g, "");
+    var target = (base || "") + "/" + cleanRoute + (restored.search || "") + (restored.hash || "");
+    try {
+      history.replaceState(null, "", target);
+    } catch (e) {}
+  }
+})();
+</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <style>
 *{box-sizing:border-box}
@@ -165,7 +203,7 @@ header>div{display:flex;align-items:center;gap:6px}
 <dialog id="refPane" class="wide"></dialog>
 <dialog id="imgModal" class="imgdialog"></dialog>
 
-<script src="data/questions.js?v=20261230-4"></script>
+<script src="data/questions.js?v=20261230-5"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="typesetMath()"></script>
 <script>
@@ -181,17 +219,73 @@ const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const BY_ID = new Map(D.map(q => [q.id, q]));
 
 const TABS = [
-  { id: 0, group: "HỌC TẬP", icon: "⊞", name: "Tổng quan" },
-  { id: 1, group: "HỌC TẬP", icon: "◎", name: "Ôn thông minh" },
-  { id: 2, group: "HỌC TẬP", icon: "▤", name: "Flashcard" },
-  { id: 3, group: "HỌC TẬP", icon: "◫", name: "Ôn theo chương" },
-  { id: 4, group: "HỌC TẬP", icon: "☷", name: "Ngân hàng câu hỏi" },
-  { id: 5, group: "HỌC TẬP", icon: "◷", name: "Thi thử" },
-  { id: 6, group: "CÁ NHÂN", icon: "↺", name: "Ôn câu sai" },
-  { id: 7, group: "CÁ NHÂN", icon: "☆", name: "Câu đã lưu" },
-  { id: 8, group: "CÁ NHÂN", icon: "◴", name: "Lịch sử & tiến độ" },
-  { id: 9, group: "CÁ NHÂN", icon: "▥", name: "Ghi nhớ lý thuyết" },
+  { id: 0, group: "HỌC TẬP", icon: "⊞", name: "Tổng quan", slug: "" },
+  { id: 1, group: "HỌC TẬP", icon: "◎", name: "Ôn thông minh", slug: "OnThongMinh" },
+  { id: 2, group: "HỌC TẬP", icon: "▤", name: "Flashcard", slug: "Flashcard" },
+  { id: 3, group: "HỌC TẬP", icon: "◫", name: "Ôn theo chương", slug: "OnTheoChuong" },
+  { id: 4, group: "HỌC TẬP", icon: "☷", name: "Ngân hàng câu hỏi", slug: "NganHang" },
+  { id: 5, group: "HỌC TẬP", icon: "◷", name: "Thi thử", slug: "ThiThu" },
+  { id: 6, group: "CÁ NHÂN", icon: "↺", name: "Ôn câu sai", slug: "OnCauSai" },
+  { id: 7, group: "CÁ NHÂN", icon: "☆", name: "Câu đã lưu", slug: "CauDaLuu" },
+  { id: 8, group: "CÁ NHÂN", icon: "◴", name: "Lịch sử & tiến độ", slug: "LichSu" },
+  { id: 9, group: "CÁ NHÂN", icon: "▥", name: "Ghi nhớ lý thuyết", slug: "GhiNho" },
 ];
+
+const CAN_PUSH_PATH = location.protocol === "http:" || location.protocol === "https:";
+const BASE_PATH = typeof window.__CCD_BASE === "string"
+  ? window.__CCD_BASE
+  : (CAN_PUSH_PATH && (location.pathname === "/ccd-study" || location.pathname.indexOf("/ccd-study/") === 0) ? "/ccd-study" : "");
+
+function tabSlug(id) {
+  const t = TABS.find(x => x.id === id);
+  return t ? t.slug : "";
+}
+
+function getCurrentRoute() {
+  if (!CAN_PUSH_PATH) {
+    const h = (location.hash || "").replace(/^#\/?/, "");
+    const [r, q] = h.split("?");
+    return { route: (r || "").replace(/^\/+|\/+$/g, ""), params: new URLSearchParams(q || "") };
+  }
+  let p = location.pathname || "/";
+  if (BASE_PATH && (p === BASE_PATH || p.indexOf(BASE_PATH + "/") === 0)) {
+    p = p.slice(BASE_PATH.length);
+  }
+  p = p.replace(/^\/+|\/+$/g, "");
+  return { route: p, params: new URLSearchParams(location.search || "") };
+}
+
+function setUrl(route, paramsObj, replace = false) {
+  const clean = (route || "").replace(/^\/+|\/+$/g, "");
+  const sp = new URLSearchParams();
+  if (paramsObj) {
+    for (const [k, v] of Object.entries(paramsObj)) {
+      if (v !== undefined && v !== null && String(v) !== "" && !(k === "ch" && String(v) === "-1")) {
+        sp.set(k, String(v));
+      }
+    }
+  }
+  const qs = sp.toString();
+  if (!CAN_PUSH_PATH) {
+    const targetHash = "#/" + clean + (qs ? "?" + qs : "");
+    if (location.hash !== targetHash) {
+      if (replace) location.replace(targetHash);
+      else location.hash = targetHash;
+    }
+    return;
+  }
+  const target = (BASE_PATH || "") + "/" + clean + (qs ? "?" + qs : "");
+  const cur = location.pathname + location.search;
+  if (cur === target) return;
+  try {
+    if (replace) history.replaceState(null, "", target);
+    else history.pushState(null, "", target);
+  } catch (e) {}
+}
+
+function updateDocTitle(sub) {
+  document.title = sub ? `${sub} · CCD Study` : "CCD Study · Cung cấp điện";
+}
 
 const BOOK_SVG = `<svg width="76" height="55" viewBox="0 0 80 58" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path d="M40 14C32 9 19 8 8 11v35c11-3 24-2 32 3 8-5 21-6 32-3V11c-11-3-24-2-32 3Z"/>
@@ -210,7 +304,8 @@ function defaultState() {
     ans: {},       // { [qid]: boolean (true = correct, false = wrong) }
     marks: [],     // bookmarked question IDs
     hist: [],      // [{ at, mode, ok, total, score }]
-    cur: null,     // unfinished session { ids, mode, i, picks, endAt, done }
+    cur: null,     // session { ids, mode, i, picks, endAt, done, route, fromTab }
+    inQuiz: false, // whether user is currently viewing the quiz screen
   };
 }
 
@@ -342,7 +437,15 @@ function renderMenu() {
   `;
 
   const currentTab = TABS.find(x => x.id === tab) || TABS[0];
-  document.getElementById("crumb").innerHTML = `Không gian ôn tập　/　<b>${currentTab.name}</b>`;
+  let crumbLabel = currentTab.name;
+  if (active && active.route) {
+    const m = /^LythuyetC(\d+)$/i.exec(active.route);
+    if (m) crumbLabel = `Lý thuyết Chương ${m[1]}`;
+    else if (/^BaiTap$/i.test(active.route)) crumbLabel = "Bộ đề bài tập";
+    else if (/^LuyenTongHop$/i.test(active.route)) crumbLabel = "Luyện tổng hợp";
+  }
+  document.getElementById("crumb").innerHTML = `Không gian ôn tập　/　<b>${crumbLabel}</b>`;
+  updateDocTitle(active ? crumbLabel : (tab === 0 ? "" : currentTab.name));
 }
 
 function chapterSelectHTML(selectedVal = "-1") {
@@ -376,7 +479,7 @@ function chaptersGridHTML() {
         <progress value="${d}" max="${c.count}"></progress>
         <footer class="row">
           <span>${d} / ${c.count} đã học</span>
-          <button onclick="begin(chapterQs(${c.id}), 0)">▶　Ôn chương</button>
+          <button onclick="startChapter(${c.id})">▶　Ôn chương</button>
         </footer>
       </article>`;
   }).join("");
@@ -384,7 +487,7 @@ function chaptersGridHTML() {
   return `
     <div class="row mut" style="margin-top:26px">
       <span>${CORE.length} câu lý thuyết · ${CHAPTERS.length} chương</span>
-      <button class="primary" onclick="begin(mix(CORE), 0)">▷　Luyện tổng hợp</button>
+      <button class="primary" onclick="begin(mix(CORE), 0, { route: 'LuyenTongHop' })">▷　Luyện tổng hợp</button>
     </div>
     <div class="grid">${cards}</div>
   `;
@@ -409,18 +512,25 @@ function openSearch() {
   }, 20);
 }
 
-function go(n) {
+function go(n, opts = {}) {
   stopTimer();
   active = null;
   drawerOpen = false;
   tab = n;
   bankLimit = 60;
+  if (s.inQuiz) {
+    s.inQuiz = false;
+    save();
+  }
+  if (!opts.skipUrl) {
+    setUrl(tabSlug(n), opts.params || null, !!opts.replace);
+  }
   renderMenu();
-  renderTab();
+  renderTab(opts.params || null);
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
-function renderTab() {
+function renderTab(urlParams = null) {
   const app = document.getElementById("app");
   if (tab === 0) {
     const doneAll = D.filter(done).length;
@@ -448,7 +558,7 @@ function renderTab() {
             <h2>${EXTRA.length} câu bài tập tính toán</h2>
             <div class="mut">Tổng hợp Chương 3, 4, 6, 7, 8, 9, 10 & 11 · Đã tách riêng khỏi lý thuyết từng chương, kèm sơ đồ mạch & giải chi tiết</div>
           </div>
-          <button class="primary" onclick="begin(EXTRA, 0)">Luyện ${EXTRA.length} câu</button>
+          <button class="primary" onclick="startExtra()">Luyện ${EXTRA.length} câu</button>
         </div>
         <progress value="${doneExtra}" max="${EXTRA.length}"></progress>
         <footer>${doneExtra} / ${EXTRA.length} đã học</footer>
@@ -504,18 +614,20 @@ function renderTab() {
 
   if (tab === 4 || tab === 6 || tab === 7) {
     const title = tab === 4 ? "Ngân hàng câu hỏi" : tab === 6 ? "Ôn câu sai" : "Câu đã lưu";
+    const initCh = urlParams && urlParams.get("ch") ? urlParams.get("ch") : "-1";
+    const initQ = urlParams && urlParams.get("q") ? urlParams.get("q") : "";
     app.innerHTML = `
       <h1>${title}</h1>
       <article>
-        <input id="findq" placeholder="Nhập từ khóa câu hỏi, công thức hoặc đáp án…" oninput="onSearchInput()">
+        <input id="findq" value="${esc(initQ)}" placeholder="Nhập từ khóa câu hỏi, công thức hoặc đáp án…" oninput="onSearchInput()">
         <p class="row" style="margin:14px 0 0">
-          ${chapterSelectHTML("-1")}
+          ${chapterSelectHTML(initCh)}
           <span id="qty"></span>
         </p>
       </article>
       <div id="results"></div>
     `;
-    listBank();
+    listBank(true);
     return;
   }
 
@@ -578,26 +690,46 @@ function renderTab() {
   }
 }
 
+function startChapter(chIdx) {
+  const c = CHAPTERS[chIdx];
+  if (!c) return;
+  const route = `LythuyetC${c.num}`;
+  if (s.cur && !s.cur.done && s.cur.route === route && s.cur.ids && s.cur.ids.length) {
+    resume();
+    return;
+  }
+  begin(chapterQs(chIdx), 0, { route });
+}
+
+function startExtra() {
+  const route = "BaiTap";
+  if (s.cur && !s.cur.done && s.cur.route === route && s.cur.ids && s.cur.ids.length) {
+    resume();
+    return;
+  }
+  begin(EXTRA, 0, { route });
+}
+
 function startSmart() {
   const pool = [
     ...mix(D.filter(wrong)),
     ...mix(D.filter(q => !done(q))),
     ...mix(D.filter(q => done(q) && !wrong(q))),
   ].slice(0, 20);
-  begin(pool, 0);
+  begin(pool, 0, { route: "OnThongMinh" });
 }
 
 function startFlashcard() {
   const val = document.getElementById("ch")?.value ?? "-1";
   const pool = mix(getPoolByFilter(val));
-  begin(pool, 2);
+  begin(pool, 2, { route: "Flashcard" });
 }
 
 function startExam() {
   const val = document.getElementById("ch")?.value ?? "-1";
   const cnt = Number(document.getElementById("count")?.value || 20);
   const pool = mix(getPoolByFilter(val)).slice(0, cnt);
-  begin(pool, 5);
+  begin(pool, 5, { route: "ThiThu" });
 }
 
 function onFilterChange() {
@@ -615,9 +747,14 @@ function onSearchInput() {
 
 let lastBankPool = [];
 
-function listBank() {
-  const kw = (document.getElementById("findq")?.value || "").trim().toLowerCase();
+function listBank(skipUrlSync = false) {
+  const kwRaw = (document.getElementById("findq")?.value || "").trim();
+  const kw = kwRaw.toLowerCase();
   const chVal = document.getElementById("ch")?.value ?? "-1";
+
+  if (!skipUrlSync && (tab === 4 || tab === 6 || tab === 7)) {
+    setUrl(tabSlug(tab), { ch: chVal, q: kwRaw }, true);
+  }
 
   let base = getPoolByFilter(chVal);
   if (tab === 6) base = base.filter(wrong);
@@ -632,7 +769,7 @@ function listBank() {
   const qtyEl = document.getElementById("qty");
   if (qtyEl) {
     qtyEl.innerHTML = pool.length
-      ? `<button class="primary" onclick="begin(lastBankPool, 0)">Luyện ${pool.length} câu</button>`
+      ? `<button class="primary" onclick="begin(lastBankPool, 0, { route: '${tab === 6 ? "OnCauSai" : tab === 7 ? "CauDaLuu" : "LuyenTap"}' })">Luyện ${pool.length} câu</button>`
       : `<span class="mut">Không có câu phù hợp</span>`;
   }
 
@@ -690,7 +827,7 @@ function onBankToggle(det) {
       <div class="exp-box"><b>Giải thích:</b> ${q.exp || "—"}</div>
       <div class="row" style="margin-top:12px">
         <button onclick="toggleMark(${q.id}); this.textContent = isMarked(${q.id}) ? '★ Đã lưu' : '☆ Lưu câu'">${isMarked(q.id) ? "★ Đã lưu" : "☆ Lưu câu"}</button>
-        <button onclick="begin([BY_ID.get(${q.id})], 0)">▷ Luyện câu này</button>
+        <button onclick="begin([BY_ID.get(${q.id})], 0, { route: 'LuyenTap' })">▷ Luyện câu này</button>
       </div>
     </div>
   `;
@@ -700,38 +837,55 @@ function onBankToggle(det) {
 
 /* ================= QUIZ / FLASHCARD / EXAM SESSION ================= */
 
-function begin(list, mode = 0) {
+function begin(list, mode = 0, opts = {}) {
   if (!list || !list.length) {
     alert("Không có câu hỏi nào để bắt đầu.");
     return;
   }
-  if (s.cur && !s.cur.done && s.cur.ids && s.cur.ids.length) {
+  if (!opts.silent && s.cur && !s.cur.done && s.cur.ids && s.cur.ids.length) {
     if (!confirm("Thay bài đang làm bằng lượt mới?")) return;
   }
   stopTimer();
   const ids = list.map(q => q.id);
+  const route = opts.route || (mode === 5 ? "ThiThu" : mode === 2 ? "Flashcard" : "LuyenTap");
+  const startIdx = (typeof opts.startIdx === "number" && opts.startIdx >= 0 && opts.startIdx < ids.length) ? opts.startIdx : 0;
   active = {
     ids,
     mode,
-    i: 0,
+    i: startIdx,
     picks: {}, // { [index]: chosenOptIdx (-1 for flashcard "Chưa nhớ") }
     endAt: mode === 5 ? Date.now() + ids.length * 60 * 1000 : null,
     done: false,
     result: null,
+    route,
+    fromTab: tab,
   };
   s.cur = active;
+  s.inQuiz = true;
   drawerOpen = false;
+  if (!opts.skipUrl) {
+    setUrl(route, null, !!opts.replace);
+  }
   save();
   renderQuiz();
   startClockIfNeeded();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
-function resume() {
+function resume(opts = {}) {
   if (!s.cur || !s.cur.ids || !s.cur.ids.length) return;
   stopTimer();
   active = s.cur;
+  if (!active.route) {
+    active.route = active.mode === 5 ? "ThiThu" : active.mode === 2 ? "Flashcard" : "LuyenTap";
+  }
+  s.inQuiz = true;
+  save();
   drawerOpen = false;
+  if (!opts.skipUrl) {
+    setUrl(active.route, null, !!opts.replace);
+  }
+  renderMenu();
   renderQuiz();
   startClockIfNeeded();
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -757,10 +911,8 @@ function jump(idx) {
   if (!active) return;
   active.i = Math.max(0, Math.min(active.ids.length - 1, idx));
   drawerOpen = false;
-  if (!active.done) {
-    s.cur = active;
-    save();
-  }
+  s.cur = active;
+  save();
   renderQuiz();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -855,7 +1007,7 @@ function finish(forced = false) {
 
   active.done = true;
   active.result = rec;
-  s.cur = null;
+  s.cur = active; // keep finished review state across F5 reload on the same route
   save();
   renderQuiz();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -891,7 +1043,7 @@ function renderQuiz() {
       <article class="extra">
         <h2 style="margin-top:0">${fmtDate(r.at)} · ${modeLabel(r.mode)} · Đúng ${r.ok}/${r.total} · ${r.score}/10</h2>
         <div class="row" style="margin-top:12px">
-          ${missList.length ? `<button class="primary" onclick="begin(misses(), ${active.mode})">Làm lại ${missList.length} câu sai và bỏ trống</button>` : `<span style="color:var(--good);font-weight:700">✓ Xuất sắc! Bạn đã đúng toàn bộ câu hỏi.</span>`}
+          ${missList.length ? `<button class="primary" onclick="begin(misses(), ${active.mode}, { route: '${esc(active.route || "LuyenTap")}', silent: true })">Làm lại ${missList.length} câu sai và bỏ trống</button>` : `<span style="color:var(--good);font-weight:700">✓ Xuất sắc! Bạn đã đúng toàn bộ câu hỏi.</span>`}
           <button onclick="go(${tab})">Về trang trước</button>
         </div>
       </article>`;
@@ -1146,9 +1298,110 @@ for (const id of ["pane", "refPane", "imgModal"]) {
   });
 }
 
-// Init app
-renderMenu();
-renderTab();
+// ================= SPA URL ROUTING =================
+
+function applyRouteFromLocation(isInitial = false) {
+  const { route, params } = getCurrentRoute();
+  const r = route.trim();
+  const rl = r.toLowerCase();
+  const cauParam = Number(params.get("cau"));
+  const startIdx = (!Number.isNaN(cauParam) && cauParam >= 1) ? cauParam - 1 : undefined;
+
+  // 1. Chapter theory routes: /LythuyetC1 .. /LythuyetC14 (also accepts /chuong-5, /c5)
+  const chMatch = /^(?:lythuyetc|chuong[-_]?|c)(\d+)$/i.exec(r);
+  if (chMatch) {
+    const chNum = Number(chMatch[1]);
+    const ch = CHAPTERS.find(x => x.num === chNum);
+    if (ch) {
+      const canonical = `LythuyetC${ch.num}`;
+      tab = 3;
+      if (r !== canonical) setUrl(canonical, startIdx !== undefined ? { cau: startIdx + 1 } : null, true);
+      if (s.cur && s.cur.route && s.cur.route.toLowerCase() === canonical.toLowerCase() && s.cur.ids && s.cur.ids.length) {
+        if (startIdx !== undefined && startIdx < s.cur.ids.length) s.cur.i = startIdx;
+        resume({ skipUrl: true });
+      } else {
+        begin(chapterQs(ch.id), 0, { route: canonical, silent: true, skipUrl: true, startIdx });
+      }
+      return;
+    }
+  }
+
+  // 2. Featured exercise deck: /BaiTap
+  if (rl === "baitap" || rl === "bai-tap") {
+    const canonical = "BaiTap";
+    tab = 0;
+    if (r !== canonical) setUrl(canonical, startIdx !== undefined ? { cau: startIdx + 1 } : null, true);
+    if (s.cur && s.cur.route && s.cur.route.toLowerCase() === canonical.toLowerCase() && s.cur.ids && s.cur.ids.length) {
+      if (startIdx !== undefined && startIdx < s.cur.ids.length) s.cur.i = startIdx;
+      resume({ skipUrl: true });
+    } else {
+      begin(EXTRA, 0, { route: canonical, silent: true, skipUrl: true, startIdx });
+    }
+    return;
+  }
+
+  // 3. Mixed theory deck: /LuyenTongHop
+  if (rl === "luyentonghop" || rl === "tonghop") {
+    const canonical = "LuyenTongHop";
+    tab = 3;
+    if (r !== canonical) setUrl(canonical, null, true);
+    if (s.cur && s.cur.route && s.cur.route.toLowerCase() === canonical.toLowerCase() && s.cur.ids && s.cur.ids.length) {
+      resume({ skipUrl: true });
+    } else {
+      begin(mix(CORE), 0, { route: canonical, silent: true, skipUrl: true });
+    }
+    return;
+  }
+
+  // 4. Custom practice session: /LuyenTap
+  if (rl === "luyentap") {
+    if (s.cur && s.cur.route && s.cur.route.toLowerCase() === "luyentap" && s.cur.ids && s.cur.ids.length) {
+      tab = typeof s.cur.fromTab === "number" ? s.cur.fromTab : 4;
+      resume({ skipUrl: true });
+      return;
+    }
+    go(4, { replace: true });
+    return;
+  }
+
+  // 5. Sidebar tab routes (and resume active session if matching route on F5!)
+  const matchedTab = TABS.find(t => t.slug && t.slug.toLowerCase() === rl);
+  if (matchedTab) {
+    tab = matchedTab.id;
+    if (r !== matchedTab.slug) {
+      const pObj = {};
+      params.forEach((v, k) => { pObj[k] = v; });
+      setUrl(matchedTab.slug, pObj, true);
+    }
+    const resumableTabRoutes = new Set(["onthongminh", "flashcard", "thithu", "oncausai", "caudaluu"]);
+    if (
+      resumableTabRoutes.has(rl) &&
+      s.inQuiz &&
+      s.cur &&
+      s.cur.route &&
+      s.cur.route.toLowerCase() === rl &&
+      s.cur.ids &&
+      s.cur.ids.length
+    ) {
+      resume({ skipUrl: true });
+      return;
+    }
+    go(matchedTab.id, { skipUrl: true, params });
+    return;
+  }
+
+  // 6. Default: Tổng quan (/)
+  if (r !== "") setUrl("", null, true);
+  go(0, { skipUrl: true });
+}
+
+window.addEventListener("popstate", () => applyRouteFromLocation(false));
+if (!CAN_PUSH_PATH) {
+  window.addEventListener("hashchange", () => applyRouteFromLocation(false));
+}
+
+// Init app from current URL
+applyRouteFromLocation(true);
 </script>
 </body>
 </html>
