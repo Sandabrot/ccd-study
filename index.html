@@ -194,7 +194,7 @@ header>div{display:flex;align-items:center;gap:6px}
       <button aria-label="Sáng tối" title="Chuyển chế độ Sáng / Tối" onclick="toggleDark()">◐</button>
     </div>
     <button id="account" class="primary" onclick="profile()">Hồ sơ</button>
-    <div id="sync">Lưu trên máy</div>
+    <button onclick="profile()" style="padding:6px 10px">Đồng bộ · 06　<span id="sync">Đang kết nối…</span></button>
   </header>
   <section id="app"></section>
 </main>
@@ -207,6 +207,7 @@ header>div{display:flex;align-items:center;gap:6px}
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="typesetMath()"></script>
 <script>
+const inspectSync = new URLSearchParams(location.search).get("sync")==="check6";
 const STORAGE_KEY = "ccd_study_state_v1";
 const DATA = window.CCD_DATA || { chapters: [], questions: [], notes: [], handbooks: {} };
 const CHAPTERS = DATA.chapters;
@@ -331,7 +332,7 @@ const cloud = (() => {
     if (!firebaseConfig) return '<p class="mut">Tiến trình tự lưu trên trình duyệt này. Đồng bộ Google chưa được bật.</p>';
     return '<p id="profileStatus" class="mut">' + esc(status) + '</p>' +
       (user ? '<div id="ccdComparison">'+progressTable()+'</div><button onclick="cloud.refresh()">Đồng bộ ngay</button> <button onclick="cloud.logout()">Đăng xuất</button>'
-        : '<button class="primary" onclick="cloud.login()" '+(auth ? '' : 'disabled')+'>Đăng nhập bằng Google</button><p class="mut">Dùng cùng tài khoản để tiếp tục học trên máy khác.</p>');
+        : progressTable()+'<button class="primary" onclick="cloud.login()" '+(auth ? '' : 'disabled')+'>Đăng nhập bằng Google</button><p class="mut">Dùng cùng tài khoản để tiếp tục học trên máy khác.</p>');
   }
   function display(state) {
     clearTimeout(bankTimer);
@@ -368,18 +369,19 @@ const cloud = (() => {
   }
   function progressTable(){
     const guest=loadState();
-    const backup=backupState();
+    const backup=user?backupState():defaultState();
     const rows=CHAPTERS.map((_,i)=>{
       const qs=chapterQs(i);
-      const count=st=>st?qs.filter(q=>Object.hasOwn(st.ans,q.id)).length+'/'+qs.length:'—';
+      const count=st=>st?qs.filter(q=>Object.prototype.hasOwnProperty.call(st.ans,q.id)).length+'/'+qs.length:'—';
       return '<tr><td>C'+(i+1)+'</td><td>'+count(s)+'</td><td>'+count(serverState)+'</td><td>'+count(guest)+'</td><td>'+count(backup)+'</td></tr>';
     }).join('');
-    return '<p style="overflow-wrap:anywhere">'+esc(user.email||user.displayName||'Google')+'</p><table style="width:100%;text-align:center;font-size:14px"><tr><th>Chương</th><th>Máy này</th><th>Firebase</th><th>Khách</th><th>Dự phòng</th></tr>'+rows+'</table><p class="mut">Khách là bài làm riêng trên trình duyệt này.</p>'+ (Object.keys(backup.ans).some(id=>!Object.hasOwn(s.ans,id))?'<button onclick="cloud.recover()">Gộp từ dự phòng</button> ':'')+(Object.keys(guest.ans).some(id=>!Object.hasOwn(s.ans,id))?'<button onclick="cloud.importGuest()">Gộp câu còn thiếu từ Khách</button> ':'');
+    if(!user)return '<p>Chế độ khách · Chỉ lưu trong trình duyệt này</p>'+[0,4].map(i=>'<p>Chương '+(i+1)+' · '+chapterQs(i).filter(done).length+'/'+chapterQs(i).length+' câu trên máy</p>').join('');
+    return '<p style="overflow-wrap:anywhere">'+esc(user.email||user.displayName||'Google')+'</p><div style="overflow:auto"><table style="width:100%;text-align:center;font-size:13px"><tr><th>Chương</th><th>Máy này</th><th>Firebase</th><th>Khách</th><th>Dự phòng</th></tr>'+rows+'</table><p class="mut">Khách là bài làm riêng trên trình duyệt này.</p>'+ (Object.keys(backup.ans).some(id=>!Object.prototype.hasOwnProperty.call(s.ans,id))?'<button onclick="cloud.recover()">Gộp từ dự phòng</button> ':'')+(Object.keys(guest.ans).some(id=>!Object.prototype.hasOwnProperty.call(s.ans,id))?'<button onclick="cloud.importGuest()">Gộp câu còn thiếu từ Khách</button> ':'');
   }
   function mergeStates(local, other, base, onlyMissing=false){
     const out={...other,ans:{...other.ans}};
     for(const [id,v] of Object.entries(local.ans)){
-      if(!Object.hasOwn(other.ans,id)||(!onlyMissing&&(!base||base.ans[id]!==v)))out.ans[id]=v;
+      if(!Object.prototype.hasOwnProperty.call(other.ans,id)||(!onlyMissing&&(!base||base.ans[id]!==v)))out.ans[id]=v;
     }
     out.marks=[...new Set([...other.marks,...local.marks])].filter(id=>onlyMissing||!base?.marks.includes(id)||(local.marks.includes(id)&&other.marks.includes(id)));
     out.hist=Array.from(new Map([...other.hist,...local.hist].map(h=>[h.at,h])).values()).sort((a,b)=>b.at-a.at).slice(0,100);
@@ -402,6 +404,11 @@ const cloud = (() => {
     const box=document.getElementById('ccdComparison');
     if(box)box.innerHTML=progressTable();
   }
+  async function readServer(target){
+    let timeout;
+    try{return await Promise.race([api.getDocFromServer(target),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error("Firebase không phản hồi · Đang thử lại")),12000)})])}
+    finally{clearTimeout(timeout)}
+  }
   async function refresh() {
     if (!user) return;
     if(busy){rerun=true;return}
@@ -409,7 +416,7 @@ const cloud = (() => {
     busy=true;rerun=false;clearTimeout(timer);
     report("Đang đồng bộ…");
     try{
-      const snap=await api.getDocFromServer(target);
+      const snap=await readServer(target);
       if(epoch!==generation)return;
       const remote=snap.data(),rev=remote?.rev||0;
       showServer(remote);
@@ -429,7 +436,7 @@ const cloud = (() => {
           if(merged!==record.payload){record.payload=merged;display(combined)}
         }else if(!record.dirty){
           const before=JSON.parse(record.payload);
-          if(Object.keys(before.ans).some(id=>!Object.hasOwn(serverState.ans,id))){
+          if(Object.keys(before.ans).some(id=>!Object.prototype.hasOwnProperty.call(serverState.ans,id))){
             try{localStorage.setItem(key+':recovery',JSON.stringify(mergeStates(backupState(),before,null,true)))}catch{}
           }
           record.payload=remote.payload;display(JSON.parse(record.payload));
@@ -447,7 +454,7 @@ const cloud = (() => {
         record.rev=rev+1;record.base=payload;record.dirty=record.payload!==payload;
         if(!record.dirty)record.reset=false;
         cache();
-        const saved=(await api.getDocFromServer(target)).data();
+        const saved=(await readServer(target)).data();
         if(epoch!==generation)return;
         if(!saved||saved.rev<rev+1||saved.rev===rev+1&&saved.payload!==payload)throw Error('Changed');
         showServer(saved);
@@ -497,8 +504,11 @@ const cloud = (() => {
       api = { ...login, ...store };
       db = store.getFirestore(instance);
       auth = login.getAuth(instance);
+      if(document.getElementById('pane').open)profile();
       login.onAuthStateChanged(auth, change);
       window.addEventListener("online", refresh);
+      window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+      setInterval(()=>{if(user&&!busy&&!document.hidden&&!pending.dirty)refresh()},30000);
       window.addEventListener("focus", refresh);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden||pending?.dirty)refresh()});
     } catch { report("Không kết nối được Google · Tải lại trang"); }
@@ -1404,21 +1414,22 @@ function profile() {
 
   pane.innerHTML = `
     <div class="row">
-      <strong>Hồ sơ học tập</strong>
+      <strong>Hồ sơ · Đồng bộ 06</strong>
       <button onclick="pane.close()">Đóng</button>
     </div>
     <h2 style="margin:18px 0"><i class="avatar">C</i>${esc(cloud.name())}</h2>
+    ${cloud.panel()}
     <progress value="${doneAll}" max="${D.length}"></progress>
     <footer>${doneAll} / ${D.length} đã học (Chương 1 – ${CHAPTERS.length})</footer>
     <p>${okAll} câu đúng · ${pct}% chính xác · Điểm trung bình ${avg}</p>
-    ${cloud.panel()}
+
     <div style="display:grid;gap:8px;margin-top:16px">
       <button class="authlink" onclick="exportBackup()">Xuất file sao lưu tiến độ (.json)</button>
       <button onclick="importBackup()">Khôi phục tiến độ từ file (.json)</button>
       <button class="btn-danger" onclick="resetProgress()">Xóa toàn bộ tiến độ học tập</button>
     </div>
   `;
-  pane.showModal();
+  if(!pane.open)pane.showModal();
 }
 
 function exportBackup() {
@@ -1617,6 +1628,7 @@ if (!CAN_PUSH_PATH) {
 
 // Init app from current URL
 applyRouteFromLocation(true);
+if(inspectSync)profile();
 cloud.init();
 </script>
 </body>
