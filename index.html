@@ -193,8 +193,8 @@ header>div{display:flex;align-items:center;gap:6px}
       <button onclick="openSearch()">⌕ Tìm câu hỏi</button>
       <button aria-label="Sáng tối" title="Chuyển chế độ Sáng / Tối" onclick="toggleDark()">◐</button>
     </div>
-    <button id="account" class="primary" onclick="profile()">Hồ sơ</button>
-    <button onclick="profile()" style="padding:6px 10px">Đồng bộ · 06　<span id="sync">Đang kết nối…</span></button>
+    <button id="account" class="primary" onclick="profile()">Tiến độ & JSON</button>
+    <span id="sync">Lưu trên máy</span>
   </header>
   <section id="app"></section>
 </main>
@@ -207,7 +207,6 @@ header>div{display:flex;align-items:center;gap:6px}
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="typesetMath()"></script>
 <script>
-const inspectSync = new URLSearchParams(location.search).get("sync")==="check6";
 const STORAGE_KEY = "ccd_study_state_v1";
 const DATA = window.CCD_DATA || { chapters: [], questions: [], notes: [], handbooks: {} };
 const CHAPTERS = DATA.chapters;
@@ -310,225 +309,40 @@ function defaultState() {
   };
 }
 
-// Public web app configuration. Access is enforced by Firestore rules.
-const firebaseConfig = {
-  apiKey: "AIzaSyC0qoR2FXluSODkVVaY1qc2LlfQh983WTA",
-  authDomain: "ccd-study.firebaseapp.com",
-  projectId: "ccd-study",
-  storageBucket: "ccd-study.firebasestorage.app",
-  messagingSenderId: "498438236813",
-  appId: "1:498438236813:web:81cc47c7b316573aa310c4"
-};
-const cloud = (() => {
-  let auth, api, db, user, ref, key, pending, busy = false, timer, generation = 0;
-  let status = firebaseConfig ? "Đang kết nối…" : "Lưu trên máy";
-  function report(message) {
-    status = message;
-    document.getElementById("sync").textContent = message;
-    const label = document.getElementById("profileStatus");
-    if (label) label.textContent = message;
-  }
-  function panel() {
-    if (!firebaseConfig) return '<p class="mut">Tiến trình tự lưu trên trình duyệt này. Đồng bộ Google chưa được bật.</p>';
-    return '<p id="profileStatus" class="mut">' + esc(status) + '</p>' +
-      (user ? '<div id="ccdComparison">'+progressTable()+'</div><button onclick="cloud.refresh()">Đồng bộ ngay</button> <button onclick="cloud.logout()">Đăng xuất</button>'
-        : progressTable()+'<button class="primary" onclick="cloud.login()" '+(auth ? '' : 'disabled')+'>Đăng nhập bằng Google</button><p class="mut">Dùng cùng tài khoản để tiếp tục học trên máy khác.</p>');
-  }
-  function display(state) {
-    clearTimeout(bankTimer);
-    stopTimer();
-    active = null;
-    s = Object.assign(defaultState(), state);
-    document.body.classList.toggle("dark", !!s.dark);
-    const wasOpen=document.getElementById("pane").open;
-    document.getElementById("pane").close();
-    renderMenu();
-    if (s.inQuiz && s.cur?.ids?.length) resume({ restoring: true });
-    else go(0);
-    if(wasOpen)profile();
-  }
-  function cache() {
-    try { localStorage.setItem(key, JSON.stringify(pending)); }
-    catch { report("Không lưu được trên máy"); }
-  }
-  function saveAccount() {
-    if (!user) return false;
-    pending.payload = JSON.stringify(s);
-    pending.dirty = true;
-    cache();
-    report("Chờ đồng bộ");
-    clearTimeout(timer);
-    timer = setTimeout(refresh, 800);
-    return true;
-  }
-  let unsubscribe, serverState, serverRev, rerun=false;
-  function backupState(){try{return JSON.parse(localStorage.getItem(key+':recovery'))||defaultState()}catch{return defaultState()}}
-  function recover(){
-    if(!user||!confirm('Gộp các câu còn thiếu từ bản dự phòng của tài khoản này?'))return;
-    display(mergeStates(backupState(),s,null,true));saveAccount();
-  }
-  function progressTable(){
-    const guest=loadState();
-    const backup=user?backupState():defaultState();
-    const rows=CHAPTERS.map((_,i)=>{
-      const qs=chapterQs(i);
-      const count=st=>st?qs.filter(q=>Object.prototype.hasOwnProperty.call(st.ans,q.id)).length+'/'+qs.length:'—';
-      return '<tr><td>C'+(i+1)+'</td><td>'+count(s)+'</td><td>'+count(serverState)+'</td><td>'+count(guest)+'</td><td>'+count(backup)+'</td></tr>';
-    }).join('');
-    if(!user)return '<p>Chế độ khách · Chỉ lưu trong trình duyệt này</p>'+[0,4].map(i=>'<p>Chương '+(i+1)+' · '+chapterQs(i).filter(done).length+'/'+chapterQs(i).length+' câu trên máy</p>').join('');
-    return '<p style="overflow-wrap:anywhere">'+esc(user.email||user.displayName||'Google')+'</p><div style="overflow:auto"><table style="width:100%;text-align:center;font-size:13px"><tr><th>Chương</th><th>Máy này</th><th>Firebase</th><th>Khách</th><th>Dự phòng</th></tr>'+rows+'</table><p class="mut">Khách là bài làm riêng trên trình duyệt này.</p>'+ (Object.keys(backup.ans).some(id=>!Object.prototype.hasOwnProperty.call(s.ans,id))?'<button onclick="cloud.recover()">Gộp từ dự phòng</button> ':'')+(Object.keys(guest.ans).some(id=>!Object.prototype.hasOwnProperty.call(s.ans,id))?'<button onclick="cloud.importGuest()">Gộp câu còn thiếu từ Khách</button> ':'');
-  }
-  function mergeStates(local, other, base, onlyMissing=false){
-    const out={...other,ans:{...other.ans}};
-    for(const [id,v] of Object.entries(local.ans)){
-      if(!Object.prototype.hasOwnProperty.call(other.ans,id)||(!onlyMissing&&(!base||base.ans[id]!==v)))out.ans[id]=v;
+let lastSaved;
+function localStatus(msg){document.getElementById("sync").textContent=msg}
+function validateBackup(data){
+  const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+  const id=v=>Number.isInteger(v)&&BY_ID.has(v);
+  const result=h=>obj(h)&&Number.isFinite(h.at)&&[0,2,5].includes(h.mode)&&Number.isInteger(h.total)&&Number.isInteger(h.ok)&&h.total>0&&h.ok>=0&&h.ok<=h.total&&/^\d+(\.\d+)?$/.test(String(h.score))&&Number(h.score)<=10;
+  const r=data?.cur;
+  if(!obj(data)||!obj(data.ans)||!Object.entries(data.ans).every(([k,v])=>String(Number(k))===k&&id(Number(k))&&typeof v==="boolean")||
+    !Array.isArray(data.marks)||!data.marks.every(id)||!Array.isArray(data.hist)||!data.hist.every(result))throw Error("backup");
+  if(r!=null&&(!obj(r)||!Array.isArray(r.ids)||!r.ids.length||!r.ids.every(id)||!Number.isInteger(r.i)||!idIndex(r.i,r.ids)||![0,2,5].includes(r.mode)||
+    !obj(r.picks)||!Object.entries(r.picks).every(([k,v])=>idIndex(+k,r.ids)&&Number.isInteger(v)&&v>=-1&&v<=5)||
+    (r.result&&!result(r.result))||(r.route!=null&&!/^[a-z0-9_-]+$/i.test(r.route))||(r.fromTab!=null&&!idIndex(r.fromTab,TABS))||(r.endAt!=null&&!Number.isFinite(r.endAt))))throw Error("session");
+  return {dark:!!data.dark,ans:data.ans,marks:data.marks,hist:data.hist,cur:r||null,inQuiz:false};
+}
+function idIndex(i,arr){return Number.isInteger(i)&&i>=0&&i<arr.length}
+function previousCopies(){
+  const out=[];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!k?.startsWith(STORAGE_KEY+":"))continue;
+      try{
+        const raw=JSON.parse(localStorage.getItem(k));
+        const data=validateBackup(raw.payload?JSON.parse(raw.payload):raw);
+        if(Object.keys(data.ans).length||data.hist.length||data.cur||data.marks.length)out.push(data);
+      }catch{}
     }
-    out.marks=[...new Set([...other.marks,...local.marks])].filter(id=>onlyMissing||!base?.marks.includes(id)||(local.marks.includes(id)&&other.marks.includes(id)));
-    out.hist=Array.from(new Map([...other.hist,...local.hist].map(h=>[h.at,h])).values()).sort((a,b)=>b.at-a.at).slice(0,100);
-    if(!onlyMissing&&local.dark!==base?.dark)out.dark=local.dark;
-    if(!onlyMissing&&(!base||JSON.stringify(local.cur)!==JSON.stringify(base.cur)||local.inQuiz!==base.inQuiz)){
-      out.cur=local.cur||other.cur;out.inQuiz=local.inQuiz;
-      if(local.cur?.session&&local.cur.session===other.cur?.session&&!other.cur.done){
-        out.cur={...local.cur,picks:{...other.cur.picks,...local.cur.picks}};
-      }
-    }
-    return out;
-  }
-  function importGuest(){
-    if(!user||!confirm('Chỉ gộp nếu đây là bài của bạn. Các đáp án đã có trên tài khoản được giữ nguyên.'))return;
-    display(mergeStates(loadState(),s,null,true));saveAccount();
-  }
-  function showServer(remote){
-    serverState=remote?JSON.parse(remote.payload):defaultState();
-    serverRev=remote?.rev||0;
-    const box=document.getElementById('ccdComparison');
-    if(box)box.innerHTML=progressTable();
-  }
-  async function readServer(target){
-    let timeout;
-    try{return await Promise.race([api.getDocFromServer(target),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error("Firebase không phản hồi · Đang thử lại")),12000)})])}
-    finally{clearTimeout(timeout)}
-  }
-  async function refresh() {
-    if (!user) return;
-    if(busy){rerun=true;return}
-    const epoch=generation,target=ref,record=pending;
-    busy=true;rerun=false;clearTimeout(timer);
-    report("Đang đồng bộ…");
-    try{
-      const snap=await readServer(target);
-      if(epoch!==generation)return;
-      const remote=snap.data(),rev=remote?.rev||0;
-      showServer(remote);
-      if(rev<record.rev&&!record.dirty){
-        report('Máy này có bản mới hơn · Hãy xuất sao lưu trước khi tiếp tục');return;
-      }
-      if(!remote&&!record.dirty){
-        const guest=loadState();
-        if((guest.cur||guest.hist.length||guest.marks.length||Object.keys(guest.ans).length)&&confirm("Sao chép tiến độ khách của bạn vào tài khoản Google?"))display(guest);
-        saveAccount();
-      }
-      if(remote&&remote.payload!==record.payload){
-        if(record.dirty&&!record.reset){
-          const base=record.base?JSON.parse(record.base):null;
-          const combined=mergeStates(JSON.parse(record.payload),serverState,base);
-          const merged=JSON.stringify(combined);
-          if(merged!==record.payload){record.payload=merged;display(combined)}
-        }else if(!record.dirty){
-          const before=JSON.parse(record.payload);
-          if(Object.keys(before.ans).some(id=>!Object.prototype.hasOwnProperty.call(serverState.ans,id))){
-            try{localStorage.setItem(key+':recovery',JSON.stringify(mergeStates(backupState(),before,null,true)))}catch{}
-          }
-          record.payload=remote.payload;display(JSON.parse(record.payload));
-        }
-      }
-      record.rev=rev;record.base=remote?.payload||null;cache();
-      if(record.dirty&&record.payload!==remote?.payload){
-        const payload=record.payload;
-        await api.runTransaction(db,async tx=>{
-          const latest=await tx.get(target);
-          if(epoch!==generation||(latest.data()?.rev||0)!==rev)throw Error('Changed');
-          tx.set(target,{rev:rev+1,payload});
-        });
-        if(epoch!==generation)return;
-        record.rev=rev+1;record.base=payload;record.dirty=record.payload!==payload;
-        if(!record.dirty)record.reset=false;
-        cache();
-        const saved=(await readServer(target)).data();
-        if(epoch!==generation)return;
-        if(!saved||saved.rev<rev+1||saved.rev===rev+1&&saved.payload!==payload)throw Error('Changed');
-        showServer(saved);
-        if(saved.rev>record.rev)rerun=true;
-      }else{record.dirty=false;record.reset=false;cache()}
-      report(record.dirty||rerun?'Chờ đồng bộ':'Đã xác nhận Firebase · v'+serverRev+' · '+Object.keys(serverState.ans).length+' câu');
-      if(record.dirty)rerun=true;
-    }catch(error){
-      if(epoch!==generation)return;
-      report('Chưa đồng bộ · '+(error.code||error.message||'Thử lại'));
-      clearTimeout(timer);timer=setTimeout(refresh,error.message==='Changed'?500:15000);
-    }finally{
-      if(epoch===generation){busy=false;if(rerun){clearTimeout(timer);timer=setTimeout(refresh,300)}}
-    }
-  }
-  function change(next) {
-    unsubscribe?.();serverState=null;serverRev=null;rerun=false;generation++;
-    clearTimeout(timer);
-    busy = false;
-    const previous = user;
-    user = next;
-    document.getElementById("account").textContent = user ? "Hồ sơ" : "Đăng nhập / Hồ sơ";
-    if (!user) {
-      if (previous) display(loadState());
-      report("Lưu trên máy");
-      if (document.getElementById("pane").open) profile();
-      return;
-    }
-    key = STORAGE_KEY + ":" + user.uid;
-    ref = api.doc(db, "ccdProgress", user.uid);
-    pending = { rev: 0, dirty: false, payload: JSON.stringify(defaultState()) };
-    try {
-      const saved = JSON.parse(localStorage.getItem(key));
-      if (saved?.payload) { JSON.parse(saved.payload); pending = saved; }
-    } catch {}
-    display(JSON.parse(pending.payload));
-    const session=generation;
-    unsubscribe=api.onSnapshot(ref,snap=>{if(session===generation&&!snap.metadata.hasPendingWrites&&!snap.metadata.fromCache&&(snap.data()?.rev||0)>pending.rev)refresh()},()=>{if(session===generation)report("Kiểm tra kết nối Firebase")});
-    refresh();
-  }
-  async function init() {
-    if (!firebaseConfig) return;
-    try {
-      const [app, login, store] = await Promise.all(["app","auth","firestore"].map(
-        name => import("https://www.gstatic.com/firebasejs/11.10.0/firebase-" + name + ".js")));
-      const instance = app.initializeApp(firebaseConfig);
-      api = { ...login, ...store };
-      db = store.getFirestore(instance);
-      auth = login.getAuth(instance);
-      if(document.getElementById('pane').open)profile();
-      login.onAuthStateChanged(auth, change);
-      window.addEventListener("online", refresh);
-      window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
-      setInterval(()=>{if(user&&!busy&&!document.hidden&&!pending.dirty)refresh()},30000);
-      window.addEventListener("focus", refresh);
-      document.addEventListener("visibilitychange",()=>{if(!document.hidden||pending?.dirty)refresh()});
-    } catch { report("Không kết nối được Google · Tải lại trang"); }
-  }
-  async function login() {
-    try {
-      const provider = new api.GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      await api.signInWithPopup(auth, provider);
-    } catch (e) { report("Đăng nhập chưa thành công · " + e.code); }
-  }
-  async function logout() {
-    if (pending.dirty && !confirm("Còn tiến trình chưa đồng bộ. Bản tạm sẽ được giữ trên máy cho tài khoản này. Vẫn đăng xuất?")) return;
-    try { await api.signOut(auth); }
-    catch { report("Chưa đăng xuất được"); }
-  }
-  return { init, login, logout, refresh, panel, saveAccount, importGuest, recover, reset:()=>{if(user){pending.reset=true;try{localStorage.removeItem(key+':recovery')}catch{}}},
-    name: () => user?.displayName || user?.email || "Sinh viên CCD",
-    uid: () => user?.uid };
-})();
+  }catch{}
+  return out;
+}
+function oldFiles(){
+  const copies=previousCopies();
+  return copies.length?'<details><summary>Bản lưu cũ trên máy ('+copies.length+')</summary><p>Chỉ xuất bản của bạn rồi nhập JSON nếu muốn dùng lại.</p>'+copies.map((v,i)=>'<p><button onclick="exportBackup(previousCopies()['+i+'])">Xuất JSON bản '+(i+1)+'</button> · '+Object.keys(v.ans).length+' câu · '+v.hist.length+' lượt</p>').join('')+'</details>':'';
+}
 
 let s = loadState();
 let tab = 0;
@@ -540,7 +354,7 @@ let bankTimer = null;
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = lastSaved = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
     return Object.assign(defaultState(), parsed);
@@ -551,9 +365,16 @@ function loadState() {
 
 function save() {
   try {
-    if (!cloud.saveAccount()) localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    if(localStorage.getItem(STORAGE_KEY)!==lastSaved){
+      localStatus("Bản khác đã lưu · Xuất JSON trước khi tải lại");
+      return false;
+    }
+    const next=JSON.stringify(s);
+    localStorage.setItem(STORAGE_KEY,next);
+    lastSaved=next;
+    localStatus("Đã lưu trên máy");
   } catch (e) {
-    console.warn("Save failed:", e);
+    localStatus("Không lưu được · Hãy xuất JSON");return false;
   }
   renderMenu();
 }
@@ -653,7 +474,7 @@ function renderMenu() {
       <div>Tiến độ ôn tập</div>
       <progress value="${doneCnt}" max="${D.length}"></progress>
       <footer>${doneCnt} / ${D.length} đã học</footer>
-      <div style="font-size:12px;margin-top:6px">${cloud.uid() ? "Tiến trình tài khoản Google" : "Lưu trên trình duyệt này"}</div>
+      <div style="font-size:12px;margin-top:6px">Lưu trên trình duyệt này</div>
     </div>
   `;
 
@@ -1414,11 +1235,10 @@ function profile() {
 
   pane.innerHTML = `
     <div class="row">
-      <strong>Hồ sơ · Đồng bộ 06</strong>
+      <strong>Tiến độ trên máy</strong>
       <button onclick="pane.close()">Đóng</button>
     </div>
-    <h2 style="margin:18px 0"><i class="avatar">C</i>${esc(cloud.name())}</h2>
-    ${cloud.panel()}
+    <p>Tiến độ chỉ lưu trong trình duyệt này. Để đổi thiết bị, hãy xuất JSON rồi nhập trên máy mới.</p>
     <progress value="${doneAll}" max="${D.length}"></progress>
     <footer>${doneAll} / ${D.length} đã học (Chương 1 – ${CHAPTERS.length})</footer>
     <p>${okAll} câu đúng · ${pct}% chính xác · Điểm trung bình ${avg}</p>
@@ -1426,14 +1246,15 @@ function profile() {
     <div style="display:grid;gap:8px;margin-top:16px">
       <button class="authlink" onclick="exportBackup()">Xuất file sao lưu tiến độ (.json)</button>
       <button onclick="importBackup()">Khôi phục tiến độ từ file (.json)</button>
-      <button class="btn-danger" onclick="resetProgress()">Xóa toàn bộ tiến độ học tập</button>
+      ${oldFiles()}
+      <button class="btn-danger" onclick="resetProgress()">Xóa tiến độ hiện tại</button>
     </div>
   `;
   if(!pane.open)pane.showModal();
 }
 
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(s, null, 2)], { type: "application/json" });
+function exportBackup(data=s) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `ccd-study-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1442,7 +1263,7 @@ function exportBackup() {
 }
 
 function importBackup() {
-  const owner = cloud.uid();
+
   const inp = document.createElement("input");
   inp.type = "file";
   inp.accept = ".json,application/json";
@@ -1452,11 +1273,14 @@ function importBackup() {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        if (owner !== cloud.uid()) return;
+
         const obj = JSON.parse(reader.result);
-        s = Object.assign(defaultState(), obj);
+        const next=validateBackup(obj);
+        if(!confirm("Nhập "+Object.keys(next.ans).length+" câu đã học và thay tiến độ hiện tại trên trình duyệt này?"))return;
+        const before=s;s=next;
+        if(save()===false){s=before;alert("Không thể ghi bản mới. Hãy xuất JSON hiện tại trước khi tải lại.");return}
+        stopTimer();active=null;
         document.body.classList.toggle("dark", !!s.dark);
-        save();
         document.getElementById("pane").close();
         go(tab);
         alert("Đã khôi phục tiến độ học tập thành công!");
@@ -1470,8 +1294,8 @@ function importBackup() {
 }
 
 function resetProgress() {
-  if (!confirm("Bạn chắc chắn muốn xóa toàn bộ tiến độ, câu đã lưu và lịch sử?")) return;
-  cloud.reset();
+  if (!confirm("Bạn chắc chắn muốn xóa tiến độ hiện tại, câu đã lưu và lịch sử?")) return;
+
   const keepDark = s.dark;
   s = defaultState();
   s.dark = keepDark;
@@ -1628,8 +1452,7 @@ if (!CAN_PUSH_PATH) {
 
 // Init app from current URL
 applyRouteFromLocation(true);
-if(inspectSync)profile();
-cloud.init();
+
 </script>
 </body>
 </html>
