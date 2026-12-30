@@ -21,7 +21,7 @@
 | Chương 11 | Bù công suất phản kháng và lọc hài *(kèm hình ảnh)* | 84 |
 
 ## Tính năng chính
-- **Tổng quan & Tiến độ**: Theo dõi số câu đã học, câu đúng/sai theo từng chương và bộ **50 câu bài tập tính toán**.
+- **Tổng quan & Tiến độ**: Theo dõi số câu đã học, câu đúng/sai theo từng chương và bộ **127 câu bài tập tính toán** (tổng hợp Chương 3, 4, 6, 7, 8, 9, 10 & 11).
 - **Ôn thông minh**: Tự động ưu tiên câu từng làm sai và câu chưa học (20 câu/lượt).
 - **Flashcard**: Lật thẻ xem đáp án & giải thích chi tiết, tự đánh dấu Đã nhớ / Chưa nhớ.
 - **Thi thử**: Bấm giờ đếm ngược (1 phút/câu), chấm điểm thang 10, lưu lịch sử làm bài và cho phép làm lại câu sai/bỏ trống.

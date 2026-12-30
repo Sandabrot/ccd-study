@@ -255,10 +255,24 @@ CHAPTER_SPECS = [
     },
 ]
 
-# Identify exercise (Bài tập) questions from split files so we can tag them cleanly
+# Identify exercise (Bài tập) questions from split files + curated exercise numbers for Ch 7, 9, 10, 11
 bt_c34_qs, _ = load_questions("bai_tap_c34.html")
 bt_c8_qs, _ = load_questions("trac_nghiem_ccd_chuong_8_bai_tap.html")
 bt_keys = {norm_key(q["question"]) for q in bt_c34_qs + bt_c8_qs}
+
+# Explicit 1-based question numbers within each chapter that are calculation / sizing / diagram exercises
+EXTRA_BT_NUMS = {
+    7: {5, 6, 7, 8, 9},
+    9: {
+        19, 21, 23, 24, 25, 26, 28, 31, 61, 62, 63, 66, 80, 81, 85, 88,
+        93, 95, 97, 102, 103, 106, 110, 113, 120, 121, 122, 123, 139,
+    },
+    10: {8, 10, 39, 41, 56, 88, 89, 90},
+    11: {
+        1, 2, 3, 4, 5, 6, 7, 10, 24, 25, 26, 27, 28, 29, 31, 32, 35, 40,
+        45, 50, 56, 58, 63, 68, 69, 70, 71, 73, 74, 75, 79, 80, 81, 82, 83,
+    },
+}
 
 chapters = []
 questions = []
@@ -281,9 +295,15 @@ for ch_idx, spec in enumerate(CHAPTER_SPECS):
             e_html = extract_images_in_html(item.get("explanation", ""))
             opts = [extract_images_in_html(o) for o in item.get("options", [])]
 
-            is_bt = (sub_label == "Bài tập") or (norm_key(item.get("question", "")) in bt_keys)
+            is_bt = (
+                (sub_label == "Bài tập")
+                or (norm_key(item.get("question", "")) in bt_keys)
+                or (local_i in EXTRA_BT_NUMS.get(ch_num, set()))
+            )
             if sub_label:
                 tag = f"Chương {ch_num} · {sub_label} · Câu {local_i}"
+            elif is_bt:
+                tag = f"Chương {ch_num} · Bài tập · Câu {local_i}"
             else:
                 tag = f"Chương {ch_num} · Câu {local_i}"
 
