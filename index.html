@@ -309,8 +309,15 @@ function defaultState() {
   };
 }
 
-// Google sign-in and per-account progress. Leave null until Firestore rules are deployed.
-const firebaseConfig = null;
+// Public web app configuration. Access is enforced by Firestore rules.
+const firebaseConfig = {
+  apiKey: "AIzaSyC0qoR2FXluSODkVVaY1qc2LlfQh983WTA",
+  authDomain: "ccd-study.firebaseapp.com",
+  projectId: "ccd-study",
+  storageBucket: "ccd-study.firebasestorage.app",
+  messagingSenderId: "498438236813",
+  appId: "1:498438236813:web:81cc47c7b316573aa310c4"
+};
 const cloud = (() => {
   let auth, api, db, user, ref, key, pending, busy = false, timer, generation = 0;
   let status = firebaseConfig ? "Đang kết nối…" : "Lưu trên máy";
@@ -401,7 +408,7 @@ const cloud = (() => {
       if (record.dirty) timer = setTimeout(refresh, 800);
     } catch (error) {
       if (epoch !== generation) return;
-      report("Chưa đồng bộ · Thử lại trong Hồ sơ");
+      report(error.code === "permission-denied" ? "Chưa đồng bộ · Kiểm tra quyền Firestore" : "Chưa đồng bộ · Thử lại trong Hồ sơ");
       console.warn(error.code || error.message);
       clearTimeout(timer);
       timer = setTimeout(refresh, 30000);
@@ -415,6 +422,7 @@ const cloud = (() => {
     busy = false;
     const previous = user;
     user = next;
+    document.getElementById("account").textContent = user ? "Hồ sơ" : "Đăng nhập / Hồ sơ";
     if (!user) {
       if (previous) display(loadState());
       report("Lưu trên máy");
@@ -435,7 +443,7 @@ const cloud = (() => {
     if (!firebaseConfig) return;
     try {
       const [app, login, store] = await Promise.all(["app","auth","firestore"].map(
-        name => import("https://www.gstatic.com/firebasejs/13.5.1/firebase-" + name + ".js")));
+        name => import("https://www.gstatic.com/firebasejs/11.10.0/firebase-" + name + ".js")));
       const instance = app.initializeApp(firebaseConfig);
       api = { ...login, ...store };
       db = store.getFirestore(instance);
@@ -585,7 +593,7 @@ function renderMenu() {
       <div>Tiến độ ôn tập</div>
       <progress value="${doneCnt}" max="${D.length}"></progress>
       <footer>${doneCnt} / ${D.length} đã học</footer>
-      <div style="font-size:12px;margin-top:6px">Lưu trên trình duyệt này</div>
+      <div style="font-size:12px;margin-top:6px">${cloud.uid() ? "Tiến trình tài khoản Google" : "Lưu trên trình duyệt này"}</div>
     </div>
   `;
 
