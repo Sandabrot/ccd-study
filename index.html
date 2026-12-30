@@ -330,7 +330,7 @@ const cloud = (() => {
   function panel() {
     if (!firebaseConfig) return '<p class="mut">Tiến trình tự lưu trên trình duyệt này. Đồng bộ Google chưa được bật.</p>';
     return '<p id="profileStatus" class="mut">' + esc(status) + '</p>' +
-      (user ? '<button onclick="cloud.refresh()">Đồng bộ ngay</button> <button onclick="cloud.logout()">Đăng xuất</button>'
+      (user ? '<div id="ccdComparison">'+progressTable()+'</div><button onclick="cloud.refresh()">Đồng bộ ngay</button> <button onclick="cloud.logout()">Đăng xuất</button>'
         : '<button class="primary" onclick="cloud.login()" '+(auth ? '' : 'disabled')+'>Đăng nhập bằng Google</button><p class="mut">Dùng cùng tài khoản để tiếp tục học trên máy khác.</p>');
   }
   function display(state) {
@@ -339,10 +339,12 @@ const cloud = (() => {
     active = null;
     s = Object.assign(defaultState(), state);
     document.body.classList.toggle("dark", !!s.dark);
+    const wasOpen=document.getElementById("pane").open;
     document.getElementById("pane").close();
     renderMenu();
     if (s.inQuiz && s.cur?.ids?.length) resume({ restoring: true });
     else go(0);
+    if(wasOpen)profile();
   }
   function cache() {
     try { localStorage.setItem(key, JSON.stringify(pending)); }
@@ -358,66 +360,111 @@ const cloud = (() => {
     timer = setTimeout(refresh, 800);
     return true;
   }
+  let unsubscribe, serverState, serverRev, rerun=false;
+  function backupState(){try{return JSON.parse(localStorage.getItem(key+':recovery'))||defaultState()}catch{return defaultState()}}
+  function recover(){
+    if(!user||!confirm('Gộp các câu còn thiếu từ bản dự phòng của tài khoản này?'))return;
+    display(mergeStates(backupState(),s,null,true));saveAccount();
+  }
+  function progressTable(){
+    const guest=loadState();
+    const backup=backupState();
+    const rows=CHAPTERS.map((_,i)=>{
+      const qs=chapterQs(i);
+      const count=st=>st?qs.filter(q=>Object.hasOwn(st.ans,q.id)).length+'/'+qs.length:'—';
+      return '<tr><td>C'+(i+1)+'</td><td>'+count(s)+'</td><td>'+count(serverState)+'</td><td>'+count(guest)+'</td><td>'+count(backup)+'</td></tr>';
+    }).join('');
+    return '<p style="overflow-wrap:anywhere">'+esc(user.email||user.displayName||'Google')+'</p><table style="width:100%;text-align:center;font-size:14px"><tr><th>Chương</th><th>Máy này</th><th>Firebase</th><th>Khách</th><th>Dự phòng</th></tr>'+rows+'</table><p class="mut">Khách là bài làm riêng trên trình duyệt này.</p>'+ (Object.keys(backup.ans).some(id=>!Object.hasOwn(s.ans,id))?'<button onclick="cloud.recover()">Gộp từ dự phòng</button> ':'')+(Object.keys(guest.ans).some(id=>!Object.hasOwn(s.ans,id))?'<button onclick="cloud.importGuest()">Gộp câu còn thiếu từ Khách</button> ':'');
+  }
+  function mergeStates(local, other, base, onlyMissing=false){
+    const out={...other,ans:{...other.ans}};
+    for(const [id,v] of Object.entries(local.ans)){
+      if(!Object.hasOwn(other.ans,id)||(!onlyMissing&&(!base||base.ans[id]!==v)))out.ans[id]=v;
+    }
+    out.marks=[...new Set([...other.marks,...local.marks])].filter(id=>onlyMissing||!base?.marks.includes(id)||(local.marks.includes(id)&&other.marks.includes(id)));
+    out.hist=Array.from(new Map([...other.hist,...local.hist].map(h=>[h.at,h])).values()).sort((a,b)=>b.at-a.at).slice(0,100);
+    if(!onlyMissing&&local.dark!==base?.dark)out.dark=local.dark;
+    if(!onlyMissing&&(!base||JSON.stringify(local.cur)!==JSON.stringify(base.cur)||local.inQuiz!==base.inQuiz)){
+      out.cur=local.cur||other.cur;out.inQuiz=local.inQuiz;
+      if(local.cur?.session&&local.cur.session===other.cur?.session&&!other.cur.done){
+        out.cur={...local.cur,picks:{...other.cur.picks,...local.cur.picks}};
+      }
+    }
+    return out;
+  }
+  function importGuest(){
+    if(!user||!confirm('Chỉ gộp nếu đây là bài của bạn. Các đáp án đã có trên tài khoản được giữ nguyên.'))return;
+    display(mergeStates(loadState(),s,null,true));saveAccount();
+  }
+  function showServer(remote){
+    serverState=remote?JSON.parse(remote.payload):defaultState();
+    serverRev=remote?.rev||0;
+    const box=document.getElementById('ccdComparison');
+    if(box)box.innerHTML=progressTable();
+  }
   async function refresh() {
-    if (!user || busy) return;
-    const epoch = generation, target = ref, record = pending;
-    busy = true;
+    if (!user) return;
+    if(busy){rerun=true;return}
+    const epoch=generation,target=ref,record=pending;
+    busy=true;rerun=false;clearTimeout(timer);
     report("Đang đồng bộ…");
-    try {
-      const snapshot = await api.getDocFromServer(target);
-      if (epoch !== generation) return;
-      const remote = snapshot.data();
-      const rev = remote?.rev || 0;
-      if (rev !== record.rev && record.dirty && remote?.payload !== record.payload) {
-        if (!confirm("Tiến trình trên tài khoản đã thay đổi. OK để tải bản tài khoản và bỏ thay đổi trên máy. Hủy để xem lựa chọn khác.")) {
-          if (!confirm("Ghi đè bản tài khoản bằng tiến trình trên máy này? Hủy để tạm dừng đồng bộ.")) {
-            report("Có xung đột · Mở Hồ sơ");
-            return;
-          }
-          record.rev = rev;
-        } else record.dirty = false;
+    try{
+      const snap=await api.getDocFromServer(target);
+      if(epoch!==generation)return;
+      const remote=snap.data(),rev=remote?.rev||0;
+      showServer(remote);
+      if(rev<record.rev&&!record.dirty){
+        report('Máy này có bản mới hơn · Hãy xuất sao lưu trước khi tiếp tục');return;
       }
-      if (!record.dirty && rev !== record.rev) {
-        const state = remote ? JSON.parse(remote.payload) : defaultState();
-        Object.assign(record, { rev, payload: JSON.stringify(state) });
-        cache();
-        display(state);
-      }
-      if (!remote && !record.dirty) {
-        const guest = loadState();
-        if ((guest.cur || guest.hist.length || guest.marks.length || Object.keys(guest.ans).length)
-            && confirm("Tài khoản chưa có tiến trình. Sao chép bài học của khách trên máy này vào tài khoản Google?")) {
-          display(guest);
-        }
+      if(!remote&&!record.dirty){
+        const guest=loadState();
+        if((guest.cur||guest.hist.length||guest.marks.length||Object.keys(guest.ans).length)&&confirm("Sao chép tiến độ khách của bạn vào tài khoản Google?"))display(guest);
         saveAccount();
       }
-      if (record.dirty) {
-        const payload = record.payload;
-        await api.runTransaction(db, async tx => {
-          const latest = await tx.get(target);
-          if (epoch !== generation || (latest.data()?.rev || 0) !== rev) throw Error("Changed");
-          tx.set(target, { rev: rev + 1, payload });
-        });
-        if (epoch !== generation) return;
-        record.rev = rev + 1;
-        record.dirty = payload !== record.payload;
-        cache();
+      if(remote&&remote.payload!==record.payload){
+        if(record.dirty&&!record.reset){
+          const base=record.base?JSON.parse(record.base):null;
+          const combined=mergeStates(JSON.parse(record.payload),serverState,base);
+          const merged=JSON.stringify(combined);
+          if(merged!==record.payload){record.payload=merged;display(combined)}
+        }else if(!record.dirty){
+          const before=JSON.parse(record.payload);
+          if(Object.keys(before.ans).some(id=>!Object.hasOwn(serverState.ans,id))){
+            try{localStorage.setItem(key+':recovery',JSON.stringify(mergeStates(backupState(),before,null,true)))}catch{}
+          }
+          record.payload=remote.payload;display(JSON.parse(record.payload));
+        }
       }
-      report(record.dirty ? "Chờ đồng bộ" : "Đã đồng bộ");
-      clearTimeout(timer);
-      if (record.dirty) timer = setTimeout(refresh, 800);
-    } catch (error) {
-      if (epoch !== generation) return;
-      report(error.code === "permission-denied" ? "Chưa đồng bộ · Kiểm tra quyền Firestore" : "Chưa đồng bộ · Thử lại trong Hồ sơ");
-      console.warn(error.code || error.message);
-      clearTimeout(timer);
-      timer = setTimeout(refresh, 30000);
-    } finally {
-      if (epoch === generation) busy = false;
+      record.rev=rev;record.base=remote?.payload||null;cache();
+      if(record.dirty&&record.payload!==remote?.payload){
+        const payload=record.payload;
+        await api.runTransaction(db,async tx=>{
+          const latest=await tx.get(target);
+          if(epoch!==generation||(latest.data()?.rev||0)!==rev)throw Error('Changed');
+          tx.set(target,{rev:rev+1,payload});
+        });
+        if(epoch!==generation)return;
+        record.rev=rev+1;record.base=payload;record.dirty=record.payload!==payload;
+        if(!record.dirty)record.reset=false;
+        cache();
+        const saved=(await api.getDocFromServer(target)).data();
+        if(epoch!==generation)return;
+        if(!saved||saved.rev<rev+1||saved.rev===rev+1&&saved.payload!==payload)throw Error('Changed');
+        showServer(saved);
+        if(saved.rev>record.rev)rerun=true;
+      }else{record.dirty=false;record.reset=false;cache()}
+      report(record.dirty||rerun?'Chờ đồng bộ':'Đã xác nhận Firebase · v'+serverRev+' · '+Object.keys(serverState.ans).length+' câu');
+      if(record.dirty)rerun=true;
+    }catch(error){
+      if(epoch!==generation)return;
+      report('Chưa đồng bộ · '+(error.code||error.message||'Thử lại'));
+      clearTimeout(timer);timer=setTimeout(refresh,error.message==='Changed'?500:15000);
+    }finally{
+      if(epoch===generation){busy=false;if(rerun){clearTimeout(timer);timer=setTimeout(refresh,300)}}
     }
   }
   function change(next) {
-    generation++;
+    unsubscribe?.();serverState=null;serverRev=null;rerun=false;generation++;
     clearTimeout(timer);
     busy = false;
     const previous = user;
@@ -437,6 +484,8 @@ const cloud = (() => {
       if (saved?.payload) { JSON.parse(saved.payload); pending = saved; }
     } catch {}
     display(JSON.parse(pending.payload));
+    const session=generation;
+    unsubscribe=api.onSnapshot(ref,snap=>{if(session===generation&&!snap.metadata.hasPendingWrites&&!snap.metadata.fromCache&&(snap.data()?.rev||0)>pending.rev)refresh()},()=>{if(session===generation)report("Kiểm tra kết nối Firebase")});
     refresh();
   }
   async function init() {
@@ -451,6 +500,7 @@ const cloud = (() => {
       login.onAuthStateChanged(auth, change);
       window.addEventListener("online", refresh);
       window.addEventListener("focus", refresh);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden||pending?.dirty)refresh()});
     } catch { report("Không kết nối được Google · Tải lại trang"); }
   }
   async function login() {
@@ -465,7 +515,7 @@ const cloud = (() => {
     try { await api.signOut(auth); }
     catch { report("Chưa đăng xuất được"); }
   }
-  return { init, login, logout, refresh, panel, saveAccount,
+  return { init, login, logout, refresh, panel, saveAccount, importGuest, recover, reset:()=>{if(user){pending.reset=true;try{localStorage.removeItem(key+':recovery')}catch{}}},
     name: () => user?.displayName || user?.email || "Sinh viên CCD",
     uid: () => user?.uid };
 })();
@@ -1011,6 +1061,7 @@ function begin(list, mode = 0, opts = {}) {
   const route = opts.route || (mode === 5 ? "ThiThu" : mode === 2 ? "Flashcard" : "LuyenTap");
   const startIdx = (typeof opts.startIdx === "number" && opts.startIdx >= 0 && opts.startIdx < ids.length) ? opts.startIdx : 0;
   active = {
+    session:crypto.randomUUID(),
     ids,
     mode,
     i: startIdx,
@@ -1409,6 +1460,7 @@ function importBackup() {
 
 function resetProgress() {
   if (!confirm("Bạn chắc chắn muốn xóa toàn bộ tiến độ, câu đã lưu và lịch sử?")) return;
+  cloud.reset();
   const keepDark = s.dark;
   s = defaultState();
   s.dark = keepDark;
