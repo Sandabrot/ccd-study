@@ -1,0 +1,1042 @@
+{
+  "12": [
+    {
+      "question": "Giá trị dòng điện lớn nhất không nguy hiểm đến người là:",
+      "options": [
+        "Dòng điện xoay chiều: nhỏ hơn 10mA, dòng điện một chiều: nhỏ hơn 50mA",
+        "Dòng điện xoay chiều: nhỏ hơn 30mA, dòng điện một chiều: nhỏ hơn 10mA",
+        "Dòng điện xoay chiều: nhỏ hơn 50mA, dòng điện một chiều: nhỏ hơn 10mA",
+        "Dòng điện xoay chiều: nhỏ hơn 10mA, dòng điện một chiều: nhỏ hơn 30mA"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 12 (tr.13)</b>: ngưỡng dòng điện an toàn không gây nguy hiểm cho người là dòng xoay chiều (50/60 Hz) $I_{AC} < 10\\text{ mA}$ và dòng một chiều $I_{DC} < 50\\text{ mA}$ (dòng AC nguy hiểm hơn dòng DC cùng trị số do gây rung tâm thất và co cứng cơ mạnh hơn)."
+    },
+    {
+      "question": "Có bao nhiêu dạng tai nạn điện? Kể tên",
+      "options": [
+        "4 dạng: điện giật, phóng điện do điện áp cao, ngắn mạch kéo theo phát sinh hồ quang, hỏa hoạn cháy nổ",
+        "3 dạng: điện giật, phóng điện do điện áp cao, hỏa hoạn cháy nổ",
+        "3 dạng: điện giật, đốt cháy điện, hỏa hoạn cháy nổ",
+        "3 dạng: điện giật, ngắn mạch kéo theo phát sinh hồ quang, hỏa hoạn cháy nổ"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 12 (tr.6)</b> & <b>Giáo trình (tr.435)</b>: tai nạn điện được phân thành <b>3 dạng</b> chính gồm: (1) <b>Điện giật</b>, (2) <b>Đốt cháy điện</b> (chấn thương/bỏng do hồ quang và dòng điện), và (3) <b>Hỏa hoạn cháy nổ</b> do điện."
+    },
+    {
+      "question": "Mức điện áp an toàn cho người trong môi trường ẩm ướt là:",
+      "options": [
+        "< 50V",
+        "< 20V",
+        "< 30V",
+        "< 25V"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>IEC 60364</b> & <b>Slide Chương 12 (tr.28, 45)</b>: mức điện áp tiếp xúc an toàn giới hạn là $< 50\\text{ V}$ trong môi trường khô ráo, $< 25\\text{ V}$ trong môi trường ẩm ướt và $< 12\\text{ V}$ trong môi trường ngập nước."
+    },
+    {
+      "question": "Khi người chạm vào thiết bị bị rò điện, người chịu:",
+      "options": [
+        "Điện áp mạng điện",
+        "Điện áp bước",
+        "Điện áp tiếp xúc",
+        "Điện áp làm việc"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 12 (tr.37)</b>: <b>Điện áp tiếp xúc</b> ($U_{tx}$) là hiệu điện thế giữa hai điểm trên đường dòng điện chạy qua cơ thể người khi người chạm trực tiếp vào vỏ thiết bị có điện thế do rò điện và chân đứng trên mặt đất."
+    },
+    {
+      "question": "Điện áp bước không phụ thuộc vào:",
+      "options": [
+        "Hệ thống nối đất TT hay TN",
+        "Khoảng cách giữa 2 chân",
+        "Giá trị điện áp tại điểm chạm đất",
+        "Vị trí người đứng so với nơi chạm đất"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 12 (tr.33–36)</b>: điện áp bước $U_b$ phụ thuộc vào điện thế tại điểm chạm đất (dòng chạm đất & điện trở suất đất), khoảng cách từ người đến điểm chạm đất và khoảng bước giữa hai chân (~0,8 m) — không phụ thuộc vào việc hệ thống là TT hay TN."
+    },
+    {
+      "question": "Giá trị dòng điện qua người phụ thuộc vào:",
+      "options": [
+        "Đặc tính mạng điện",
+        "Cách người tiếp xúc với mạng điện",
+        "Giá trị điện trở người",
+        "Tất cả các câu trên"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 12 (tr.18–24)</b>: dòng điện đi qua cơ thể người chịu ảnh hưởng đồng thời bởi <b>đặc tính mạng điện</b> (điện áp, tần số, chế độ trung tính), <b>cách tiếp xúc</b> (1 pha, 2 pha, tiếp xúc trực tiếp/gián tiếp) và <b>điện trở cơ thể người</b> ($R_{ng}$, thường quy ước khoảng $1000\\,\\Omega$)."
+    },
+    {
+      "question": "Tác dụng của dòng điện đối với cơ thể con người:",
+      "options": [
+        "Tác dụng kích thích, tác dụng gây chấn thương",
+        "Tác dụng kích thích, tác dụng gây chấn thương, tác dụng tâm lý",
+        "Tác dụng chấn thương, tác dụng tâm lý",
+        "Cả 3 đáp án sai"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 12 (tr.10–12)</b>: dòng điện gây ra 3 nhóm tác dụng lên cơ thể con người gồm: <b>tác dụng kích thích</b> (co giật cơ, liệt hô hấp, rung tim), <b>tác dụng gây chấn thương</b> (bỏng điện, điện phân máu, tổn thương cơ học) và <b>tác dụng tâm lý</b> (hoảng loạn, ngã từ trên cao)."
+    },
+    {
+      "question": "Có bao nhiêu nguyên nhân chính gây ra tai nạn điện:",
+      "options": [
+        "3 nguyên nhân",
+        "4 nguyên nhân",
+        "5 nguyên nhân",
+        "6 nguyên nhân"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 12 (tr.52–59, mục 1.9)</b>: có <b>6 nguyên nhân chính</b> gây tai nạn điện (a. chạm trực tiếp vật mang điện; b. chạm vỏ thiết bị bị hỏng cách điện; c. vi phạm khoảng cách an toàn cao áp / hồ quang; d. điện áp bước; e. điện áp dư tụ điện/cáp sau khi cắt; f. đóng điện nhầm khi đang sửa chữa)."
+    },
+    {
+      "question": "Khi thấy người bị điện giật, việc đầu tiên là:",
+      "options": [
+        "Gọi nhân viên điện lực và y tế",
+        "Tìm người trợ giúp hay gọi điện cho người có trách nhiệm về an toàn",
+        "Cắt điện hay cô lập người ra khỏi nguồn điện",
+        "Thực hiện hô hấp nhân tạo"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 12 (tr.122, 126)</b> & <b>Giáo trình (tr.446)</b>: nguyên tắc hàng đầu khi cấp cứu người bị điện giật là phải <b>nhanh chóng cắt nguồn điện hoặc tách/cô lập nạn nhân ra khỏi nguồn điện</b> một cách an toàn trước khi tiến hành sơ cứu."
+    },
+    {
+      "question": "Phương pháp hô hấp nhân tạo phổ dụng và hiệu quả cao nhất là:",
+      "options": [
+        "Nằm sấp",
+        "Nằm ngửa",
+        "Miệng–miệng",
+        "Miệng–mũi"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 12 (tr.134)</b>: phương pháp thổi ngạt <b>miệng–miệng</b> là phương pháp phổ dụng, dễ thực hiện nhất và đưa được lượng khí lớn nhất vào phổi nạn nhân."
+    },
+    {
+      "question": "Khi tách nạn nhân khỏi nguồn điện cần chú ý:",
+      "options": [
+        "Nếu điện áp cao cần chờ cắt điện",
+        "Không được tiếp xúc với phần để trần của nạn nhân",
+        "Không tiếp xúc với những vật có nguy cơ dẫn điện ở gần nạn nhân",
+        "Cả 3 ý trên"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 12 (tr.125)</b>: để bảo đảm an toàn cho người cứu hộ, bắt buộc tuân thủ cả 3 nguyên tắc trên khi tách nạn nhân khỏi nguồn điện."
+    },
+    {
+      "question": "Khi sử dụng phương pháp miệng–miệng, cần hà hơi:",
+      "options": [
+        "3 lần trong 5s",
+        "5 lần trong 10s",
+        "10 lần trong 5s",
+        "10 lần trong 3s"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 12 (tr.133, 138)</b>: ở nhịp khởi đầu cấp cứu hô hấp nhân tạo miệng–miệng cần thổi ngạt nhanh <b>5 lần trong khoảng 10 giây</b> để cung cấp ngay oxy cho não và phổi."
+    },
+    {
+      "question": "Khi thực hiện kỹ thuật ép tim, số lần ép tim trong 1 phút là:",
+      "options": [
+        "40 lần",
+        "50 lần",
+        "60 lần",
+        "Tùy theo thể trạng của nạn nhân"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 12 (tr.154)</b>: tần số ép tim ngoài lồng ngực chuẩn trong tài liệu giảng dạy là khoảng <b>60 lần/phút</b> (1 lần/giây)."
+    },
+    {
+      "question": "Tỷ số giữa số lần ép tim và hà hơi thổi ngạt là:",
+      "options": [
+        "1:5 và 12 lần/phút",
+        "5:1 và 12 lần/phút",
+        "12:1 và 5 lần/phút",
+        "1:12 và 5 lần/phút"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 12 (tr.155–156)</b>: khi kết hợp ép tim ngoài lồng ngực và thổi ngạt, tỷ lệ là <b>5 lần ép tim : 1 lần thổi ngạt (5:1)</b>, thực hiện đều <b>12 chu kỳ/phút</b> (tương đương 60 lần ép tim và 12 lần thổi ngạt mỗi phút)."
+    },
+    {
+      "question": "Sào đo điện phải kiểm tra định kỳ:",
+      "options": [
+        "6 tháng/lần",
+        "1 năm/lần",
+        "2 năm/lần",
+        "3 năm/lần"
+      ],
+      "answer": 3,
+      "explanation": "Theo bảng kiểm tra định kỳ dụng cụ an toàn điện trong <b>Slide Chương 12 (tr.69)</b>: sào đo điện có chu kỳ thí nghiệm/kiểm tra định kỳ là <b>3 năm/lần</b>."
+    },
+    {
+      "question": "Găng tay cách điện phải được kiểm tra định kỳ ít nhất:",
+      "options": [
+        "6 tháng/lần",
+        "1 năm/lần",
+        "2 năm/lần",
+        "3 năm/lần"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 12 (tr.69)</b>: găng tay cách điện (và ủng cách điện) là phương tiện tiếp xúc trực tiếp khi thao tác, phải kiểm tra thử nghiệm cách điện định kỳ ít nhất <b>6 tháng/lần</b>."
+    },
+    {
+      "question": "Thang xếp dùng khi làm việc cách mặt đất 3,5m kiểm tra định kỳ bao lâu với trọng tải 200kg/5 phút?",
+      "options": [
+        "6 tháng/lần",
+        "1 năm/lần",
+        "2 năm/lần",
+        "3 năm/lần"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 12 (tr.78)</b>: thang xếp cách điện/làm việc trên cao phải được thử tải trọng 200 kg trong 5 phút định kỳ <b>1 năm/lần</b>."
+    },
+    {
+      "question": "Kìm cách điện phải được kiểm tra định kỳ ít nhất:",
+      "options": [
+        "6 tháng/lần",
+        "1 năm/lần",
+        "2 năm/lần",
+        "3 năm/lần"
+      ],
+      "answer": 2,
+      "explanation": "Theo bảng chu kỳ kiểm tra dụng cụ an toàn điện <b>Slide Chương 12 (tr.69)</b>: kìm cách điện phải được kiểm tra định kỳ ít nhất <b>2 năm/lần</b>."
+    },
+    {
+      "question": "Khi xảy ra chạm đất với thiết bị điện ngoài trời, phải cấm người dân đến gần chỗ bị chạm với khoảng cách là bao nhiêu mét?",
+      "options": [
+        "4 - 6 mét",
+        "2 - 4 mét",
+        "6 - 8 mét",
+        "8 - 10 mét"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 12 (tr.35)</b>: để tránh nguy hiểm do điện áp bước khi có sự cố chạm đất, cấm người lại gần trong phạm vi <b>4 – 5 m</b> (đối với thiết bị trong nhà) và <b>8 – 10 m</b> (đối với thiết bị ngoài trời)."
+    },
+    {
+      "question": "Theo tiêu chuẩn IEC 60364-4-41 (IEC 60364-4-1) thì giá trị điện áp một chiều không được vượt quá bao nhiêu Volt để đảm bảo an toàn khi xảy ra chạm điện?",
+      "options": [
+        "50 V",
+        "120 V",
+        "100 V",
+        "40 V"
+      ],
+      "answer": 1,
+      "explanation": "Theo tiêu chuẩn <b>IEC 60364-4-41 / TCVN 7447-4-41</b> (điện áp cực thấp an toàn SELV/PELV ở điều kiện bình thường): giá trị điện áp không vượt quá <b>50 V AC</b> và <b>120 V DC</b> (không nhấp nhô)."
+    }
+  ],
+  "13": [
+    {
+      "question": "Có bao nhiêu biện pháp bảo vệ an toàn cho người?",
+      "options": [
+        "4 biện pháp",
+        "5 biện pháp",
+        "6 biện pháp",
+        "7 biện pháp"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 13 (mục 2.1 – 2.7)</b>: có <b>7 nhóm biện pháp</b> bảo vệ an toàn cho người gồm: (1) chống điện giật trực tiếp, (2) chống điện giật gián tiếp, (3) chống đồng thời trực tiếp & gián tiếp (SELV/PELV/FELV), (4) chống tác động nhiệt, (5) chống quá dòng, (6) chống điện áp ứng suất & quá áp, và (7) chống suy giảm/mất điện áp."
+    },
+    {
+      "question": "Bảo vệ chống tiếp xúc trực tiếp có bao nhiêu biện pháp?",
+      "options": [
+        "3 biện pháp",
+        "4 biện pháp",
+        "5 biện pháp",
+        "6 biện pháp"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 13 (tr.43, mục 2.1)</b>: bảo vệ chống tiếp xúc trực tiếp được chia thành <b>3 nhóm biện pháp</b>: (2.1.1) Ngăn ngừa dòng điện chạy qua người (bọc cách điện, rào chắn/vỏ bọc, chướng ngại vật, đặt ngoài tầm tay với), (2.1.2) Giới hạn dòng điện qua người và (2.1.3) Biện pháp bổ sung (dùng RCD $\\le 30\\text{ mA}$)."
+    },
+    {
+      "question": "Biện pháp an toàn nào sau đây dùng để bảo vệ chống tiếp xúc trực tiếp?",
+      "options": [
+        "Nối đất vỏ kim loại của thiết bị",
+        "Nối liên kết đẳng thế",
+        "Bảo vệ tự động cắt mạch điện khi có sự cố",
+        "Bao bọc bằng cách điện"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 13 (tr.44–45)</b> & <b>Giáo trình (tr.440)</b>: <b>bao bọc các phần mang điện bằng cách điện</b> là biện pháp bảo vệ chống tiếp xúc trực tiếp. Các phương án A, B, C đều thuộc nhóm bảo vệ chống tiếp xúc gián tiếp."
+    },
+    {
+      "question": "Biện pháp an toàn nào sau đây dùng để bảo vệ chống tiếp xúc gián tiếp?",
+      "options": [
+        "Nối đất vỏ kim loại của thiết bị",
+        "Rào chắn hoặc tấm chắn",
+        "Cách điện các bộ phận mang điện",
+        "Đặt ngoài tầm tay với"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 13 (tr.54)</b> & <b>Giáo trình (tr.442)</b>: <b>nối đất vỏ kim loại của thiết bị</b> (kết hợp tự động cắt nguồn) dùng để bảo vệ chống tiếp xúc gián tiếp khi hỏng cách điện. Ba biện pháp còn lại (B, C, D) dùng để chống tiếp xúc trực tiếp."
+    },
+    {
+      "question": "Biện pháp bảo vệ an toàn cho người chống điện giật trực tiếp và gián tiếp là:",
+      "options": [
+        "Sử dụng hệ thống điện áp cực thấp",
+        "Sử dụng thiết bị chống dòng rò",
+        "Cắt nhanh dòng chạm vỏ bằng máy cắt",
+        "Nối đất vỏ thiết bị"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 13 (tr.118–120)</b> & <b>Giáo trình (tr.442–443)</b>: <b>sử dụng hệ thống điện áp cực thấp</b> (SELV, PELV — không quá 50 V AC / 120 V DC) bảo vệ đồng thời cả tiếp xúc trực tiếp lẫn tiếp xúc gián tiếp."
+    },
+    {
+      "question": "Nếu sử dụng thiết bị bảo vệ theo dòng điện dư – RCD làm bảo vệ bổ sung cho thiết bị điện ở những mạch điện có sử dụng dụng cụ cầm tay, dòng làm việc của RCD được đặt không quá?",
+      "options": [
+        "10mA",
+        "30mA",
+        "100mA",
+        "300mA"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 13 (tr.53)</b> & <b>QCVN 12:2014/BXD</b>: RCD dùng bảo vệ bổ sung chống điện giật cho người (ổ cắm, dụng cụ cầm tay) phải có dòng tác động dư định mức $I_{\\Delta n} \\le 30\\text{ mA}$."
+    },
+    {
+      "question": "Trong hệ thống điện nhà ở, thiết bị bảo vệ theo dòng điện dư – RCD dùng để bảo vệ chống cháy có dòng làm việc được đặt không quá?",
+      "options": [
+        "30mA",
+        "100mA",
+        "300mA",
+        "500mA"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>QCVN 12:2014/BXD (mục 2.3.1.4)</b> & <b>TCVN 7447-4-42</b>: RCD dùng để bảo vệ chống nguy cơ cháy do dòng rò sự cố cách điện phải có dòng làm việc $I_{\\Delta n} \\le 300\\text{ mA}$."
+    },
+    {
+      "question": "Phát biểu nào sau đây là sai khi nói về hệ thống SELV:",
+      "options": [
+        "Sử dụng trong mạch công suất thấp",
+        "Cung cấp nguồn độc lập hay an toàn",
+        "Cách biệt với hệ thống điện khác",
+        "Có điểm nối đất"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 13 (tr.118)</b> & <b>Giáo trình (tr.443)</b>: hệ thống <b>SELV</b> (Safety Extra Low Voltage) được cách ly hoàn toàn với đất và các mạch khác — <b>KHÔNG có điểm nối đất</b> (khác với PELV có nối đất)."
+    },
+    {
+      "question": "Phát biểu nào sau đây là sai khi nói về hệ thống FELV:",
+      "options": [
+        "Là hệ thống bảo vệ điện áp cực thấp Funtional Extra Low Voltage",
+        "Sử dụng khi có các thiết bị có cách điện không đảm bảo.",
+        "Nối bộ phận dẫn để trần mạch PELV với dây PE của mạch sơ cấp (bảo vệ tự động cắt nguồn) hay với dây liên kết đẳng thế (bảo vệ cách ly).",
+        "Tấm chắn, vỏ bọc hay cách điện đạt tiêu chuẩn điện áp thử."
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 13 (tr.120)</b> & <b>Giáo trình (tr.443)</b>: <b>FELV</b> (Functional Extra Low Voltage) là hệ thống <b>chức năng</b> điện áp cực thấp — <b>không phải</b> hệ thống <i>bảo vệ</i> điện áp cực thấp (PELV mới là Protective Extra Low Voltage). <i>(Lưu ý: phương án C được chép nguyên văn từ Slide 120 có lỗi đánh máy chữ \"mạch PELV\" thay cho \"mạch FELV\").</i>"
+    },
+    {
+      "question": "Mạch điện nào sau đây không cần sử dụng bảo vệ quá tải:",
+      "options": [
+        "Mạch rẽ nhánh chưa được bảo vệ hiệu quả từ phía nguồn",
+        "Mạch điện dùng cho viễn thông, điều khiển",
+        "Mạch có nhiều ổ cắm điện",
+        "Mạch điện có sự thay đổi về tiết diện dây dẫn"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>QCVN 12:2014/BXD</b> & <b>Slide Chương 13 (tr.156–159)</b>: các mạch điện dùng cho <b>viễn thông, điều khiển, tín hiệu</b> có dòng làm việc rất nhỏ và khó xảy ra quá tải kéo dài nên không bắt buộc bố trí thiết bị bảo vệ quá tải."
+    },
+    {
+      "question": "Biện pháp nào sau đây khó đảm bảo chống cháy nhất đối với các mạch điện có thiết bị điện, dây dẫn điện có khả năng tạo hồ quang hoặc tia lửa điện trong vận hành bình thường?",
+      "options": [
+        "Bọc kín toàn bộ trong vật liệu chịu được hồ quang",
+        "Cách ly khỏi vật dụng hoặc các phần tử của nhà bằng vật liệu chịu được hồ quang",
+        "Lắp đặt với một khoảng cách đủ đảm bảo dập được hồ quang, tia lửa điện",
+        "Sử dụng thiết bị bảo vệ quá dòng điện"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>QCVN 12:2014/BXD</b> & <b>TCVN 7447-4-42</b>: hồ quang hoặc tia lửa phát sinh trong vận hành bình thường không làm dòng tăng quá ngưỡng tác động của CB/cầu chì, nên <b>thiết bị bảo vệ quá dòng</b> không thể ngăn cháy từ tia lửa làm việc bình thường; phải dùng các biện pháp bọc kín, cách ly hoặc giữ khoảng cách an toàn (A, B, C)."
+    },
+    {
+      "question": "Biện pháp nào sau đây không có khả năng hạn chế điện áp ứng suất?",
+      "options": [
+        "Tách biệt nối đất giữa cao áp và hạ áp tại trạm biến áp phân phối",
+        "Thay đổi sơ đồ nối đất trong hệ thống điện hạ áp",
+        "Đặt thiết bị bảo vệ quá dòng điện",
+        "Giảm điện trở nối đất trạm biến áp"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 13 (tr.176–185)</b>: điện áp ứng suất (stress voltage) sinh ra do sự cố chạm đất phía cao áp truyền sang lưới hạ áp qua hệ thống nối đất trạm; các biện pháp hạn chế gồm tách nối đất CA–HA, giảm $R_đ$ trạm hoặc đổi sơ đồ nối đất — <b>đặt thiết bị bảo vệ quá dòng</b> không hạn chế được điện áp ứng suất này."
+    },
+    {
+      "question": "Có bao nhiêu biện pháp bảo vệ an toàn cho thiết bị?",
+      "options": [
+        "4 biện pháp",
+        "5 biện pháp",
+        "6 biện pháp",
+        "7 biện pháp"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 13 (mục 3.1 – 3.4)</b>: bảo vệ an toàn cho thiết bị gồm <b>4 nhóm biện pháp</b> chính: (1) bảo vệ chống quá dòng (quá tải & ngắn mạch), (2) bảo vệ chống quá điện áp, (3) bảo vệ chống suy giảm/mất điện áp và (4) bảo vệ chống xâm nhập từ môi trường (mã IP / chống ảnh hưởng bên ngoài)."
+    },
+    {
+      "question": "Không được lắp đặt thiết bị bảo vệ chống quá tải ở những nơi:",
+      "options": [
+        "Thiết bị bảo vệ chống quá tải phía nguồn có hiệu quả.",
+        "Dây dẫn được bảo vệ chống ngắn mạch và không có mạch rẽ hay ổ cắm.",
+        "Nơi quá tải của mạch không gây nguy hiểm (đường dây trên không, cáp ngầm…)",
+        "Tất cả đều đúng"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 13 (tr.157)</b>: cả 3 trường hợp A, B, C đều là các trường hợp không cần/không lắp đặt thêm thiết bị bảo vệ quá tải theo TCVN 7447-4-43."
+    },
+    {
+      "question": "Mức độ bảo vệ chống xâm nhập quy định bằng mã IP kèm theo hai chữ số và một chữ cái bổ sung, vậy chữ số thứ 1 có ý nghĩa gì?",
+      "options": [
+        "Mức độ bảo vệ chống xâm nhập của vật thể lỏng",
+        "Mức độ bảo vệ chống xâm nhập của vật thể rắn",
+        "Mức độ bảo vệ chống xâm nhập của vật thể khí",
+        "Mức chống tiếp cận với các phần mang điện"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>IEC 60529</b> & <b>Slide Chương 13 (tr.208–209)</b>: trong mã <b>IP XY</b>, <b>chữ số thứ 1 (X: 0–6)</b> biểu thị mức độ bảo vệ chống xâm nhập của <b>vật thể rắn / bụi</b>, <b>chữ số thứ 2 (Y: 0–8)</b> biểu thị mức độ bảo vệ chống <b>nước/chất lỏng</b>, và chữ cái bổ sung (A, B, C, D) biểu thị mức chống tiếp cận phần mang điện."
+    },
+    {
+      "question": "Chỉ số IP25 có nghĩa:",
+      "options": [
+        "Chống xâm nhập của bụi và không chống nước",
+        "Chống xâm nhập của vật thể rắn (> 2,5mm) và giọt nước",
+        "Chống xâm nhập của vật thể rắn (> 12,5mm) và giọt nước",
+        "Chống xâm nhập của vật thể rắn (> 12,5mm) và nước phun"
+      ],
+      "answer": 3,
+      "explanation": "Theo bảng mã IP trong <b>Slide Chương 13 (tr.209–210)</b>: chữ số đầu <b>2</b> = chống vật thể rắn có đường kính <b>&gt; 12,5 mm</b> (ngón tay); chữ số thứ hai <b>5</b> = chống <b>tia nước phun</b> từ mọi hướng."
+    },
+    {
+      "question": "Chỉ số IP50 có nghĩa:",
+      "options": [
+        "Chống xâm nhập của vật thể rắn (> 1mm) và nước phun",
+        "Chống xâm nhập của vật thể rắn (> 1mm) và giọt nước",
+        "Chống xâm nhập của bụi và không chống nước",
+        "Chống xâm nhập của vật thể rắn (> 2,5mm) và giọt nước"
+      ],
+      "answer": 2,
+      "explanation": "Theo bảng mã IP trong <b>Slide Chương 13 (tr.209–210)</b>: chữ số đầu <b>5</b> = chống xâm nhập của <b>bụi</b> (bụi không ảnh hưởng vận hành); chữ số thứ hai <b>0</b> = <b>không có bảo vệ chống nước</b>."
+    },
+    {
+      "question": "Cấp bảo vệ chống xâm nhập nào dưới đây mang ý nghĩa “chống hoàn toàn bụi xâm nhập và chống xâm nhập của nước khi ngâm liên tục”?",
+      "options": [
+        "IP 68",
+        "IP 64",
+        "IP 66",
+        "IP 62"
+      ],
+      "answer": 0,
+      "explanation": "Theo bảng mã IP trong <b>Slide Chương 13 (tr.209–210)</b>: chữ số đầu <b>6</b> = chống hoàn toàn bụi (kín bụi tuyệt đối); chữ số thứ hai <b>8</b> = chống nước khi <b>ngâm sâu liên tục</b> dưới áp lực → <b>IP 68</b>."
+    }
+  ],
+  "14": [
+    {
+      "question": "Cho sơ đồ hệ thống nối đất như hình 1, cho biết hệ thống nối đất sau thuộc hệ thống?<div class=\"q-img-wrap\"><img src=\"assets/img/c14_hinh1.png\" alt=\"Hình 1 - Sơ đồ hệ thống nối đất\" loading=\"lazy\"></div>",
+      "options": [
+        "TN-S",
+        "TN-C",
+        "TT",
+        "TN-C-S"
+      ],
+      "answer": 1,
+      "explanation": "Quan sát <b>Hình 1</b>: trung tính nguồn nối đất trực tiếp (<b>T</b>), vỏ thiết bị nối với dây trung tính nguồn (<b>N</b>), và chức năng dây trung tính (N) với dây bảo vệ (PE) được <b>kết hợp chung trên 1 dây PEN</b> (<b>C</b> – Combined) → hệ thống <b>TN-C</b>."
+    },
+    {
+      "question": "Cho sơ đồ hệ thống nối đất như hình 2, cho biết hệ thống nối đất sau thuộc hệ thống?<div class=\"q-img-wrap\"><img src=\"assets/img/c14_hinh2.png\" alt=\"Hình 2 - Sơ đồ hệ thống nối đất\" loading=\"lazy\"></div>",
+      "options": [
+        "TN-S",
+        "TN-C",
+        "TT",
+        "TN-C-S"
+      ],
+      "answer": 0,
+      "explanation": "Quan sát <b>Hình 2</b>: trung tính nguồn nối đất trực tiếp (<b>T</b>), vỏ thiết bị nối dây bảo vệ PE đi từ nguồn (<b>N</b>), dây trung tính <b>N</b> và dây bảo vệ <b>PE tách riêng hoàn toàn</b> suốt toàn mạng (<b>S</b> – Separate) → hệ thống <b>TN-S</b>."
+    },
+    {
+      "question": "Cho sơ đồ hệ thống nối đất như hình 3, cho biết hệ thống nối đất sau thuộc hệ thống?<div class=\"q-img-wrap\"><img src=\"assets/img/c14_hinh3.png\" alt=\"Hình 3 - Sơ đồ hệ thống nối đất\" loading=\"lazy\"></div>",
+      "options": [
+        "TN-S",
+        "TN-C",
+        "TT",
+        "TN-C-S"
+      ],
+      "answer": 3,
+      "explanation": "Quan sát <b>Hình 3</b>: đoạn đầu từ nguồn dùng chung dây <b>PEN</b> (phần TN-C), sau đó tách riêng thành dây <b>N</b> và dây <b>PE</b> (phần TN-S) → hệ thống <b>TN-C-S</b>."
+    },
+    {
+      "question": "Cho sơ đồ hệ thống nối đất như hình 4, cho biết hệ thống nối đất sau thuộc hệ thống?<div class=\"q-img-wrap\"><img src=\"assets/img/c14_hinh4.png\" alt=\"Hình 4 - Sơ đồ hệ thống nối đất\" loading=\"lazy\"></div>",
+      "options": [
+        "TN-S",
+        "TN-C",
+        "TT",
+        "TN-C-S"
+      ],
+      "answer": 2,
+      "explanation": "Quan sát <b>Hình 4</b>: trung tính nguồn nối đất trực tiếp (<b>T</b>) và vỏ kim loại của thiết bị được nối với một điện cực nối đất độc lập tại chỗ (<b>T</b>) → hệ thống <b>TT</b>."
+    },
+    {
+      "question": "Cho sơ đồ hệ thống nối đất như hình 5, cho biết hệ thống nối đất sau thuộc hệ thống?<div class=\"q-img-wrap\"><img src=\"assets/img/c14_hinh5.png\" alt=\"Hình 5 - Sơ đồ hệ thống nối đất\" loading=\"lazy\"></div>",
+      "options": [
+        "TN-S",
+        "TN-C",
+        "TT",
+        "IT"
+      ],
+      "answer": 3,
+      "explanation": "Quan sát <b>Hình 5</b>: trung tính nguồn hở mạch (cách ly) hoặc nối đất qua trở kháng cao (<b>I</b> – Isolated/Impedance) và vỏ thiết bị nối đất trực tiếp qua dây PE (<b>T</b>) → hệ thống <b>IT</b>."
+    },
+    {
+      "question": "Chữ I trong chữ cái thứ nhất có ý nghĩa là gì?",
+      "options": [
+        "Trung tính nguồn nối đất",
+        "Trung tính nguồn không nối đất và nối thông qua điện trở",
+        "Trung tính nguồn nối thông qua điện trở",
+        "Trung tính nguồn không nối đất hoặc nối thông qua điện trở"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>IEC 60364</b> & <b>Slide Chương 14 P1 (tr.5)</b>: chữ cái đầu biểu thị chế độ nối đất của nguồn; chữ <b>I</b> nghĩa là <b>trung tính nguồn không nối đất (cách ly) hoặc nối đất thông qua trở kháng/điện trở lớn</b>."
+    },
+    {
+      "question": "Chữ T trong chữ cái thứ hai có ý nghĩa gì?",
+      "options": [
+        "Trung tính nguồn trực tiếp nối đất",
+        "Vỏ thiết bị trực tiếp nối đất và nối thông qua điện trở",
+        "Vỏ thiết bị trực tiếp nối đất",
+        "Trung tính nguồn nối thông qua điện trở"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.5)</b>: chữ cái thứ hai biểu thị cách nối đất vỏ thiết bị tiêu thụ; chữ <b>T</b> nghĩa là <b>vỏ kim loại thiết bị trực tiếp nối đất</b> (độc lập với hệ thống nối đất của nguồn)."
+    },
+    {
+      "question": "Hệ thống điện TT có đặc tính:",
+      "options": [
+        "Trung tính cách điện, vỏ thiết bị nối dây trung hòa",
+        "Trung tính nguồn nối đất, vỏ thiết bị nối dây trung hòa",
+        "Trung tính nguồn nối đất, vỏ thiết bị nối đất",
+        "Trung tính cách điện, vỏ thiết bị nối đất"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.7)</b> & <b>Giáo trình (tr.442)</b>: trong sơ đồ <b>TT</b>, <b>T</b> thứ nhất là trung tính nguồn nối đất trực tiếp, <b>T</b> thứ hai là vỏ thiết bị nối đất trực tiếp."
+    },
+    {
+      "question": "Các mạch cấp điện cho các thiết bị điện y tế có tính chất quyết định đến sinh mạng của bệnh nhân, các thiết bị phẫu thuật và thiết bị trong không gian xung quanh bệnh nhân phải sử dụng sơ đồ nào?",
+      "options": [
+        "TN-S",
+        "IT",
+        "TT",
+        "TN-C"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>IEC 60364-7-710 / TCVN 7447-7-710</b>: phòng mổ và khu vực hồi sức tích cực (nhóm 2) bắt buộc dùng hệ thống <b>IT y tế</b> (có bộ giám sát cách điện IMD) để khi xảy ra chạm đất lần thứ nhất, dòng sự cố cực nhỏ và nguồn vẫn cấp điện liên tục không gián đoạn sinh mạng bệnh nhân."
+    },
+    {
+      "question": "Trong hệ thống nối đất của hệ thống điện nhà ở, dây dẫn nối đất bằng thép chôn trong đất, không có bảo vệ chống ăn mòn, tiết diện nhỏ nhất cho phép là:",
+      "options": [
+        "16mm<sup>2</sup>",
+        "25mm<sup>2</sup>",
+        "35mm<sup>2</sup>",
+        "50mm<sup>2</sup>"
+      ],
+      "answer": 3,
+      "explanation": "Theo bảng tiết diện tối thiểu dây nối đất chôn trong đất (<b>Slide Chương 14 P1, tr.38</b> & <b>TCVN 7447-5-54</b>): dây bằng <b>thép không được bảo vệ chống ăn mòn</b> (và không bảo vệ cơ) phải có tiết diện tối thiểu <b>50 mm<sup>2</sup></b> (đồng là 25 mm<sup>2</sup>)."
+    },
+    {
+      "question": "Trường hợp nào sau đây là nối đất làm việc?",
+      "options": [
+        "Nối đất cho dây trung tính MBA",
+        "Nối đất cho vỏ động cơ",
+        "Nối đất cho vỏ MBA",
+        "Nối dây PE xuống đất"
+      ],
+      "answer": 0,
+      "explanation": "<b>Nối đất làm việc</b> là nối đất các bộ phận mang điện thuộc mạch vận hành bình thường (như <b>điểm trung tính máy biến áp</b>, máy phát) để đảm bảo chế độ làm việc chuẩn của lưới. Nối đất vỏ động cơ, vỏ MBA, dây PE đều là <b>nối đất an toàn</b>."
+    },
+    {
+      "question": "Dây PE không phải là một bộ phận của cáp hoặc không nằm trong vỏ bảo vệ chung với dây pha thì tiết diện không được nhỏ hơn:",
+      "options": [
+        "2,5 mm<sup>2</sup> cho dây dẫn có bảo vệ cơ và 5 mm<sup>2</sup> cho dây dẫn không có bảo vệ cơ",
+        "2,5 mm<sup>2</sup> cho dây dẫn có bảo vệ cơ và 4 mm<sup>2</sup> cho dây dẫn không có bảo vệ cơ",
+        "1,5 mm<sup>2</sup> cho dây dẫn có bảo vệ cơ và 4 mm<sup>2</sup> cho dây dẫn không có bảo vệ cơ",
+        "4 mm<sup>2</sup> cho dây dẫn có bảo vệ cơ và 2,5 mm<sup>2</sup> cho dây dẫn không có bảo vệ cơ"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.38, ghi chú 1)</b> & <b>TCVN 7447-5-54</b>: dây PE đi riêng không nằm chung cáp/vỏ với dây pha phải có tiết diện tối thiểu bằng đồng là <b>2,5 mm<sup>2</sup></b> nếu có bảo vệ cơ và <b>4 mm<sup>2</sup></b> nếu không có bảo vệ cơ."
+    },
+    {
+      "question": "Giá trị R ≤ 4Ω (R &lt; 4Ω) áp dụng đối với các hệ thống:",
+      "options": [
+        "Trung tính MBA, Chống sét, An Toàn, Thông tin",
+        "Trung tính MBA, Chống sét, An Toàn",
+        "Chống sét, An Toàn, Thông tin",
+        "Trung tính MBA, An Toàn, Thông tin"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.51)</b>: yêu cầu $R_đ \\le 4\\,\\Omega$ áp dụng cho <b>nối đất trung tính MBA (làm việc), nối đất an toàn và nối đất thông tin/viễn thông</b> (nối đất thông tin có nơi yêu cầu $\\le 1\\,\\Omega$); còn hệ thống <b>chống sét</b> yêu cầu $R_đ \\le 10\\,\\Omega$."
+    },
+    {
+      "question": "Để tránh hiện tượng màn che, khoảng cách giữa hai cọc a (cọc có chiều dài L):",
+      "options": [
+        "a &gt; L",
+        "a &gt; 1,5L",
+        "a &gt; 2L",
+        "a &gt; 2,5L"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.49)</b>: để giảm thiểu hiệu ứng màn che (che chắn vùng tản dòng giữa các cọc gần nhau), khoảng cách giữa hai cọc nối đất nên chọn $a \\ge 2L$ (hoặc $a > 2L$)."
+    },
+    {
+      "question": "Trong hệ thống điện nhà ở và nhà công cộng, sơ đồ nối đất nào được phép sử dụng?",
+      "options": [
+        "TT, TN-C, TN-S, TN-C-S, IT",
+        "TT, TN-S, IT",
+        "TT, TN-C, TN-S, IT",
+        "TT, IT"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>QCVN 12:2014/BXD (mục 2.2.1)</b>: trong hệ thống điện nhà ở và nhà công cộng chỉ cho phép sử dụng các sơ đồ <b>TT, TN-S, IT</b> (không sử dụng sơ đồ TN-C bên trong tòa nhà vì nguy cơ đứt dây PEN gây điện áp nguy hiểm lên toàn bộ vỏ thiết bị)."
+    },
+    {
+      "question": "Trong hệ thống điện nhà ở, đối với dây pha có tiết diện nhỏ hơn 16mm<sup>2</sup>, dây PE bằng đồng trong hệ thống nối đất có tiết diện nhỏ nhất là bao nhiêu?",
+      "options": [
+        "Bằng nửa tiết diện dây pha",
+        "Bằng tiết diện dây pha",
+        "Bằng 1,5 lần tiết diện dây pha",
+        "Bằng 3 lần tiết diện dây pha"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.38)</b> & <b>TCVN 7447-5-54</b>: quy tắc chọn tiết diện dây PE (cùng vật liệu với dây pha):<br>• $S_{ph} \\le 16\\text{ mm}^2 \\Rightarrow S_{PE} = S_{ph}$<br>• $16 < S_{ph} \\le 35\\text{ mm}^2 \\Rightarrow S_{PE} = 16\\text{ mm}^2$<br>• $S_{ph} > 35\\text{ mm}^2 \\Rightarrow S_{PE} = S_{ph}/2$."
+    },
+    {
+      "question": "Câu nào sai đối với mối hàn CADWELD?",
+      "options": [
+        "Mối hàn phân tử có chất lượng siêu bền",
+        "Dẫn điện tốt hơn dây dẫn",
+        "Là sản phẩm của phản ứng hóa học giữa các kim loại",
+        "Thao tác đơn giản, dễ thực hiện"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.97–98)</b>: hàn hóa nhiệt CADWELD tạo mối hàn phân tử siêu bền, tải dòng tốt hơn dây dẫn và dựa trên phản ứng nhiệt nhôm ($\\text{CuO} + \\text{Al}$, nhiệt độ $> 2500^\\circ\\text{C}$). Tuy nhiên, quy trình thi công đòi hỏi khuôn than chì chuyên dụng theo đúng cỡ cáp/cọc, sấy khô khuôn, thuốc hàn và mồi lửa nhiệt độ cao nên <b>không thể gọi là thao tác đơn giản, dễ thực hiện</b>."
+    },
+    {
+      "question": "Điều nào sau đây sai đối với hóa chất cải thiện đất?",
+      "options": [
+        "Bảo vệ điện cực",
+        "Giảm điện trở suất của đất",
+        "Tăng cường kết dính giữa điện cực và khối đất bao quanh",
+        "Ổn định điện trở nối đất trong thời gian dài"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.99–100)</b>: chức năng chính của hóa chất giảm điện trở đất (GEM / Bentonite) là: (1) <b>giảm điện trở suất của đất</b>, (2) <b>tăng cường tiếp xúc/kết dính giữa điện cực và đất</b>, và (3) <b>ổn định điện trở nối đất lâu dài</b> (không bị rửa trôi theo mùa). \"Bảo vệ điện cực\" không phải là tác dụng chính được liệt kê."
+    },
+    {
+      "question": "Giá trị điện trở yêu cầu của nối đất an toàn trung tính máy biến áp 22/0,4kV là:",
+      "options": [
+        "≤ 1Ω",
+        "≤ 4Ω",
+        "≤ 10Ω",
+        "≤ 0,5Ω"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.51)</b> & <b>Quy phạm trang bị điện (11 TCN-18-2006)</b>: điện trở nối đất của hệ thống trung tính MBA phân phối 22/0,4 kV yêu cầu <b>$\\le 4\\,\\Omega$</b>."
+    },
+    {
+      "question": "Trong hệ thống điện nhà ở, đối với dây pha có tiết diện lớn hơn 35mm<sup>2</sup>, dây PE bằng đồng trong hệ thống nối đất có tiết diện nhỏ nhất là bao nhiêu?",
+      "options": [
+        "Bằng nửa tiết diện dây pha",
+        "Bằng tiết diện dây pha",
+        "Bằng 1,5 lần tiết diện dây pha",
+        "Bằng 3 lần tiết diện dây pha"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.38)</b> & <b>TCVN 7447-5-54</b>: khi tiết diện dây pha $S_{ph} > 35\\text{ mm}^2$, tiết diện dây bảo vệ PE (cùng vật liệu) tối thiểu bằng <b>một nửa tiết diện dây pha</b> ($S_{PE} = S_{ph}/2$)."
+    },
+    {
+      "question": "Vật liệu cọc nối đất thường hay sử dụng:",
+      "options": [
+        "Đồng nguyên chất",
+        "Thép bọc đồng",
+        "Thép",
+        "Đồng bọc thép"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.52, 72)</b>: cọc nối đất phổ biến nhất hiện nay là <b>cọc thép bọc đồng</b> (thép mạ đồng) vì vừa có độ bền cơ học cao khi đóng sâu xuống đất, dẫn điện tốt, chống ăn mòn và giá thành hợp lý hơn đồng nguyên chất."
+    },
+    {
+      "question": "Đường kính cọc nối đất bao nhiêu mm<sup>2</sup>? <i>(đề gốc in đơn vị mm<sup>2</sup>, hiểu là đường kính Φ theo mm)</i>",
+      "options": [
+        "10 - 13 mm<sup>2</sup>",
+        "13 - 16 mm<sup>2</sup>",
+        "16 - 25 mm<sup>2</sup>",
+        "25 - 35 mm<sup>2</sup>"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.47)</b>: đường kính cọc nối đất tiêu chuẩn thường dùng là <b>$\\Phi = 13 \\div 16\\text{ mm}$</b> (phổ biến là D14, D16). <i>(Lưu ý: đề gốc in dư dấu bình phương \"mm²\" thay vì \"mm\").</i>"
+    },
+    {
+      "question": "Cáp nối cọc nối đất dùng vật liệu:",
+      "options": [
+        "Cáp đồng xoắn",
+        "Cáp đồng trần",
+        "Cáp nhôm xoắn",
+        "Cáp nhôm trần"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.47, 73)</b>: dây liên kết giữa các cọc nối đất chôn trong đất thường dùng <b>cáp đồng trần</b> (tiết diện 50 mm<sup>2</sup> hoặc 70 mm<sup>2</sup>) để đồng thời tản dòng xuống đất và chống ăn mòn tốt."
+    },
+    {
+      "question": "Chiều dài cọc nối đất đồng lõi thép là bao nhiêu?",
+      "options": [
+        "1.5m, 2m, 3m",
+        "2.5m, 3m",
+        "2.4m, 3m",
+        "3m"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.72)</b>: cọc tiếp địa thép mạ đồng tiêu chuẩn có các chiều dài phổ biến là <b>2,4 m</b> (8 feet) và <b>3 m</b> (10 feet)."
+    },
+    {
+      "question": "Giá trị điện trở suất của đất không phụ thuộc vào:",
+      "options": [
+        "Loại đất",
+        "Kiểu nối đất",
+        "Độ ẩm của đất",
+        "Kích cỡ hạt đất"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.41)</b>: điện trở suất $\\rho$ là đặc tính vật lý tự nhiên của môi trường đất (phụ thuộc loại đất, độ ẩm, độ nén, kích cỡ hạt, nhiệt độ, hàm lượng muối khoáng) — <b>không phụ thuộc vào kiểu bố trí cọc/kiểu nối đất</b>."
+    },
+    {
+      "question": "Góc bảo vệ của kim Franklin cho công trình có độ cao &lt; 20m là:",
+      "options": [
+        "15°",
+        "30°",
+        "45°",
+        "60°"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.39)</b> & <b>Giáo trình (tr.411)</b>: đối với công trình độ cao $< 20\\text{ m}$ dùng kim Franklin đơn, góc bảo vệ chuẩn là <b>45°</b>."
+    },
+    {
+      "question": "Góc bảo vệ của 1 kim Franklin là:",
+      "options": [
+        "30°",
+        "45°",
+        "60°",
+        "75°"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.39)</b> & <b>Giáo trình (tr.411)</b>: vùng bảo vệ của <b>1 kim Franklin</b> có dạng hình nón với góc bảo vệ chuẩn là <b>45°</b>."
+    },
+    {
+      "question": "Góc bảo vệ của 2 kim Franklin là:",
+      "options": [
+        "30°",
+        "45°",
+        "60°",
+        "75°"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.39)</b> & <b>Giáo trình (tr.411)</b>: khoảng không gian nằm giữa <b>2 kim Franklin</b> được mở rộng vùng bảo vệ với góc bảo vệ <b>60°</b>."
+    },
+    {
+      "question": "Bán kính bảo vệ của kim thu sét phóng điện sớm phụ thuộc vào:",
+      "options": [
+        "Loại kim, chiều cao lắp đặt, mức bảo vệ",
+        "Loại kim, kích thước công trình, mức bảo vệ",
+        "Loại kim, kích thước công trình, mật độ sét khu vực",
+        "Loại kim, chiều cao công trình, mức bảo vệ"
+      ],
+      "answer": 0,
+      "explanation": "Theo tiêu chuẩn <b>NFC 17-102</b>, <b>Slide Chương 14 P2 (tr.50–52)</b> & <b>Giáo trình (tr.414)</b>: bán kính bảo vệ $R_p = \\sqrt{h(2D - h) + \\Delta L(2D + \\Delta L)}$ phụ thuộc vào 3 tham số: <b>loại kim</b> (quyết định $\\Delta L = v \\cdot \\Delta T$), <b>chiều cao lắp đặt $h$</b> của đầu kim so với mặt phẳng bảo vệ, và <b>mức bảo vệ</b> (quyết định khoảng cách phóng điện $D$: cấp I = 20 m, II = 30 m, III = 45 m, IV = 60 m)."
+    },
+    {
+      "question": "Khoảng cách tối thiểu giữa 2 cọc chống sét bằng:",
+      "options": [
+        "Bằng nửa chiều dài cọc",
+        "Bằng 1,5 lần chiều dài cọc",
+        "Bằng chiều dài cọc",
+        "Bằng 2 lần chiều dài cọc"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.49)</b>: để tránh hiệu ứng màn che làm giảm khả năng tản dòng sét của các cọc nối đất, khoảng cách giữa 2 cọc tối thiểu <b>bằng 2 lần chiều dài cọc</b> ($a \\ge 2L$)."
+    },
+    {
+      "question": "Câu nào sau đây sai đối với thiết bị cắt sét:",
+      "options": [
+        "Bảo vệ thiết bị điện cơ",
+        "Bảo vệ thiết bị chiếu sáng",
+        "Có thành phần cấu tạo chính là các MOV, TDS hay TSG",
+        "Có điện áp thông qua thấp (&lt; 240V)"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.98–99)</b> & <b>Giáo trình (tr.423)</b>: <b>thiết bị cắt sét (SSD)</b> mắc song song nguồn, cấu tạo từ MOV/TDS/TSG dùng bảo vệ thiết bị điện cơ & chiếu sáng, có điện áp dư (let-through voltage) còn cao hơn đáng kể; đặc tính <b>có điện áp thông qua thấp (&lt; 240 V)</b> là của <b>thiết bị lọc sét (SRF)</b> mắc nối tiếp bảo vệ thiết bị điện tử nhạy cảm."
+    },
+    {
+      "question": "Câu nào sau đây sai đối với thiết bị lọc sét:",
+      "options": [
+        "Bảo vệ thiết bị điện tử",
+        "Nối song song với nguồn",
+        "Có thành phần cấu tạo chính là thiết bị cắt sét sơ cấp, lọc LC và thiết bị cắt sét thứ cấp",
+        "Có điện áp thông qua thấp (&lt; 240V)"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.99)</b> & <b>Giáo trình (tr.423)</b>: thiết bị <b>lọc sét (SRF)</b> gồm 3 tầng (cắt sơ cấp + mạch lọc thông thấp LC + cắt thứ cấp) bắt buộc phải <b>mắc nối tiếp với tải/nguồn</b> (khác với thiết bị cắt sét mắc song song)."
+    },
+    {
+      "question": "Hệ thống bảo vệ sét bên ngoài gồm:",
+      "options": [
+        "Bộ phận thu sét",
+        "Dây dẫn xuống đất",
+        "Mạng nối đất chống sét",
+        "Cả ba bộ phận trên đây"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>TCVN 9888-3</b> & <b>Slide Chương 14 P2 (tr.26)</b>: hệ thống bảo vệ chống sét bên ngoài (External LPS) gồm đủ 3 bộ phận: <b>bộ phận thu sét</b> (kim/lưới), <b>hệ thống dây dẫn sét xuống đất</b> và <b>mạng nối đất chống sét</b>."
+    },
+    {
+      "question": "Ưu điểm lớn nhất của kim thu sét phóng điện sớm so với kim Franklin:",
+      "options": [
+        "Mở rộng bán kính bảo vệ",
+        "Không phải sử dụng nhiều kim",
+        "Không cần đào tạo về lắp đặt",
+        "Tiết kiệm kinh phí"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.47)</b> & <b>Giáo trình (tr.413)</b>: nhờ chủ động phát tia tiên đạo đi lên sớm hơn ($\\Delta T$), ưu điểm nổi bật nhất của kim thu sét phóng điện sớm (ESE) so với kim Franklin cổ điển là <b>mở rộng bán kính bảo vệ</b> rất lớn."
+    },
+    {
+      "question": "Hệ thống chống sét tuân thủ tiêu chuẩn?",
+      "options": [
+        "TCVN 7081:2009, NFC 17:201",
+        "TCVN 8017:2009, NFC 17:102",
+        "TCVN 8071:2009, NFC 17:201",
+        "TCVN 8071:2009, NFC 17:102"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Giáo trình (tr.412)</b>: hệ thống chống sét trực tiếp dùng kim thu sét phóng điện sớm (ESE) tuân thủ tiêu chuẩn Pháp <b>NFC 17-102</b> và tiêu chuẩn Việt Nam <b>TCVN 8071:2009</b> (và TCVN 9385:2012 / TCVN 9888:2013)."
+    },
+    {
+      "question": "Dạng sóng 8/20µs đặc trưng cho xung sét:",
+      "options": [
+        "Sét cảm ứng lên đường dây tải điện cho công trình",
+        "Đánh trực tiếp vào công trình",
+        "Đánh trực tiếp vào đường dây tải điện cho công trình",
+        "Tất cả đều đúng"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.82)</b> & <b>Giáo trình (tr.419)</b>: xung dòng <b>8/20 µs</b> đặc trưng cho <b>xung sét cảm ứng / lan truyền</b> trên đường dây nguồn (SPD Type 2), còn xung dòng <b>10/350 µs</b> đặc trưng cho <b>sét đánh trực tiếp</b> (SPD Type 1)."
+    },
+    {
+      "question": "Điều nào sau đây sai đối với kim thu sét phóng điện sớm:",
+      "options": [
+        "Thường chỉ cần sử dụng một kim cho một công trình",
+        "Bán kính bảo vệ có thể đạt đến 120m",
+        "Đơn giản trong lắp đặt và bảo trì",
+        "Chỉ nên sử dụng khi có điều kiện về kinh tế"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.47)</b> & <b>Giáo trình (tr.413)</b>: kim thu sét phóng điện sớm (ESE) có vùng bảo vệ rộng (có thể đạt đến ~107–120 m), thường chỉ cần 1 kim cho cả công trình nên lắp đặt, bảo trì đơn giản và <b>kinh tế hơn</b> so với lắp nhiều kim Franklin/lồng Faraday trên diện tích rộng."
+    },
+    {
+      "question": "Theo TCVN 9888:2013 có bao nhiêu cấp của hệ thống bảo vệ chống sét bên ngoài?",
+      "options": [
+        "2 cấp",
+        "3 cấp",
+        "4 cấp",
+        "5 cấp"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>TCVN 9888-1:2013 (IEC 62305-1)</b>: hệ thống bảo vệ chống sét được phân thành <b>4 cấp bảo vệ (LPL I, II, III, IV)</b> tương ứng với mức độ nghiêm ngặt giảm dần từ Cấp I (cao nhất) đến Cấp IV."
+    },
+    {
+      "question": "Công nghệ tản sét nào dưới đây dùng các phiến oxit kim loại để làm phần tử tản sét?",
+      "options": [
+        "SAD",
+        "Khe phóng điện",
+        "TDS",
+        "MOV"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.93)</b> & <b>Giáo trình (tr.421)</b>: <b>MOV</b> (Metal Oxide Varistor — điện trở phi tuyến oxit kim loại, chủ yếu là ZnO) sử dụng các phiến oxit kim loại để cắt và tản xung sét."
+    },
+    {
+      "question": "Hệ thống cáp nối đất chống sét có tiết diện lớn hơn bao nhiêu mm<sup>2</sup>? <i>(đề gốc ghi \"đường kính\")</i>",
+      "options": [
+        "≥ 15mm<sup>2</sup>",
+        "≥ 25mm<sup>2</sup>",
+        "≥ 35mm<sup>2</sup>",
+        "≥ 50mm<sup>2</sup>"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.28, 70, 81)</b> & <b>Giáo trình (tr.416)</b>: cáp đồng dẫn sét xuống đất và cáp đồng liên kết hệ thống nối đất chống sét phải có tiết diện <b>$\\ge 50\\text{ mm}^2$</b> (thường dùng cáp đồng trần $50\\text{ mm}^2$ hoặc $70\\text{ mm}^2$)."
+    },
+    {
+      "question": "Việc thực hiện đẳng thế các hệ thống đất nhằm:",
+      "options": [
+        "Tạo một mặt phẳng đẳng thế",
+        "Tránh hiện tượng phóng điện ngược trong quá trình tản sét",
+        "Tăng khả năng tản sét",
+        "Tất cả đều đúng"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.30)</b> & <b>Giáo trình (tr.410, 418)</b>: liên kết đẳng thế các hệ thống tiếp địa (thường qua van đẳng thế/SPD) giúp tạo mặt phẳng đẳng thế, ngăn chênh lệch điện áp gây phóng điện ngược và tăng tổng diện tích tản dòng sét."
+    },
+    {
+      "question": "Chống sét lan truyền trên đường tín hiệu nhằm mục đích:",
+      "options": [
+        "Bảo vệ các thiết bị điện tử nhạy cảm khi sét lan truyền trên dây dẫn tín hiệu",
+        "Bảo vệ các thiết bị điện thoại",
+        "Bảo vệ các thiết bị internet",
+        "Tất cả đều đúng"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.32)</b> & <b>Giáo trình (tr.410)</b>: chống sét đường tín hiệu bảo vệ toàn bộ thiết bị điện tử nhạy cảm, tổng đài/điện thoại, đường mạng internet, camera, truyền hình cáp khỏi xung sét lan truyền."
+    },
+    {
+      "question": "Có bao nhiêu biện pháp chống sét đánh trực tiếp?",
+      "options": [
+        "2 biện pháp",
+        "3 biện pháp",
+        "4 biện pháp",
+        "5 biện pháp"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Giáo trình (mục 12.4)</b> & <b>Slide Chương 14 P2 (tr.68)</b>: có <b>4 biện pháp</b> chống sét đánh trực tiếp: (1) Hệ thống kim Franklin, (2) Hệ thống lồng Faraday (lưới thu sét), (3) Kết hợp kim Franklin và lồng Faraday, và (4) Hệ thống kim thu sét phóng điện sớm (ESE)."
+    },
+    {
+      "question": "Cáp thoát sét chống nhiễu Ericore có bao nhiêu lớp?",
+      "options": [
+        "4 lớp",
+        "5 lớp",
+        "6 lớp",
+        "7 lớp"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.72)</b> & <b>Giáo trình (tr.417)</b>: cáp thoát sét chống nhiễu đồng trục <b>Ericore</b> có cấu tạo gồm <b>7 lớp</b> (lõi dẫn sét đồng, các lớp bán dẫn, lớp cách điện cao áp, lưới đồng chắn nhiễu và vỏ bảo vệ ngoài)."
+    },
+    {
+      "question": "Đâu không phải là ưu điểm của cáp thoát sét chống nhiễu Ericore?",
+      "options": [
+        "Tản dòng sét hiệu quả, an toàn",
+        "Không gây hiện tượng sét đánh tạt ngang khi tải sét",
+        "Có thể đi gần thiết bị điện tử nhạy cảm, dây điện lực,…",
+        "Khó lắp đặt, thường xuyên bảo trì"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.74)</b> & <b>Giáo trình (tr.417)</b>: các phương án A, B, C đều là ưu điểm nổi bật của cáp thoát sét chống nhiễu Ericore; ngược lại, Ericore dễ lắp đặt (chỉ cần 1 sợi đi trong trục kỹ thuật) và hầu như không cần bảo trì thường xuyên → <b>D</b> là phát biểu sai."
+    },
+    {
+      "question": "Dùng bao nhiêu dây dẫn sét nếu công trình cao ≥ 28m?",
+      "options": [
+        "4 dây dẫn",
+        "3 dây dẫn",
+        "2 dây dẫn",
+        "1 dây dẫn"
+      ],
+      "answer": 2,
+      "explanation": "Theo tiêu chuẩn <b>NFC 17-102</b>, <b>Slide Chương 14 P2 (tr.70)</b> & <b>Giáo trình (tr.416)</b>: đối với công trình có chiều cao <b>$\\ge 28\\text{ m}$</b> (hoặc chiều dài nằm ngang vượt quá chiều cao), bắt buộc lắp đặt tối thiểu <b>2 dây dẫn sét xuống đất</b> đi trên hai mặt đứng khác nhau của công trình."
+    },
+    {
+      "question": "Có bao nhiêu công nghệ chống sét trên đường truyền tín hiệu?",
+      "options": [
+        "2 công nghệ",
+        "3 công nghệ",
+        "4 công nghệ",
+        "5 công nghệ"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.104–114)</b>: có <b>4 công nghệ</b> chống sét lan truyền trên đường truyền tín hiệu: (1) Ống phóng điện khí (GDT), (2) Biến trở oxit kim loại (MOV), (3) Diode thác lũ / Zener (SAD/TVS) và (4) Công nghệ mạch hỗn hợp (kết hợp nhiều tầng)."
+    },
+    {
+      "question": "Hàng cọc nối đất mạch vòng cách mép tường bao nhiêu?",
+      "options": [
+        "1m",
+        "1,5m",
+        "1 - 1,5m",
+        "2m"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.49)</b>: hàng cọc nối đất mạch vòng bao quanh công trình thường được bố trí cách mép tường/móng khoảng <b>1 – 1,5 m</b>."
+    },
+    {
+      "question": "Có bao nhiêu phương pháp tính toán và đo điện trở nối đất?",
+      "options": [
+        "2 phương pháp",
+        "3 phương pháp",
+        "4 phương pháp",
+        "5 phương pháp"
+      ],
+      "answer": 1,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.64)</b>: có <b>3 phương pháp</b> đo điện trở nối đất: (1) Phương pháp Ampere kế và Volt kế, (2) Phương pháp sử dụng máy đo điện trở nối đất với cọc phụ và cọc dò (3 cực / 4 cực), và (3) Phương pháp đo dùng kẹp (không cần đóng cọc phụ)."
+    },
+    {
+      "question": "Khoảng cách điểm dò, điểm phụ và điểm cần đo điện trở nối đất trong phương pháp sử dụng máy đo với cọc phụ và cọc dò phải tuân theo quy định nhưng thường:",
+      "options": [
+        "Không nhỏ hơn 20m",
+        "Nhỏ hơn 20m",
+        "Không lớn hơn 20m",
+        "20m"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.67)</b>: khi đo điện trở nối đất bằng máy đo 3 cực (cọc đo E – cọc dò P – cọc phụ C), khoảng cách giữa các điểm phải đủ xa để nằm ngoài vùng thế năng chồng lấn, thường <b>không nhỏ hơn 20 m</b>."
+    },
+    {
+      "question": "Khoảng cách giữa cọc đất E, cọc dò S và cọc phụ H trong phương pháp Ampere kế và Volt kế là:",
+      "options": [
+        "10m",
+        "15m",
+        "20m",
+        "40m"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.65)</b>: trong sơ đồ đo điện trở nối đất bằng phương pháp Ampere kế – Volt kế (cọc đất E, cọc dò thế S và cọc phụ dòng H xếp thẳng hàng), khoảng cách giữa các cọc liền kề thường chọn là <b>20 m</b> (E–S = 20 m, S–H = 20 m; tổng E–H = 40 m)."
+    },
+    {
+      "question": "Điện cực nối đất thường được sử dụng là cọc thép bọc đồng có Φ = 13mm, 16mm, 23mm có ưu điểm:",
+      "options": [
+        "Giá rẻ",
+        "Độ dẫn điện tốt",
+        "Chống ăn mòn cao, bền trong kết nối và lắp đặt",
+        "Tất cả đều đúng"
+      ],
+      "answer": 3,
+      "explanation": "Theo <b>Slide Chương 14 P1 (tr.52, 72)</b>: cọc thép bọc đồng hội tụ cả 3 ưu điểm: giá thành hợp lý hơn đồng nguyên chất, lớp đồng ngoài dẫn điện tốt và chống ăn mòn cao, lõi thép cứng bền khi đóng sâu."
+    },
+    {
+      "question": "Kỹ thuật chống sét lan truyền trên đường tín hiệu nào sử dụng các Avalanche Diode làm phần tử tản sét?",
+      "options": [
+        "SAD",
+        "Khe phóng điện",
+        "TDS",
+        "MOV"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.95, 114)</b>: <b>SAD</b> (Silicon Avalanche Diode — diode thác lũ bán dẫn) sử dụng phần tử Avalanche Diode với thời gian đáp ứng cực nhanh ($< 1\\text{ ns}$) để bảo vệ mạch tín hiệu điện tử nhạy cảm."
+    },
+    {
+      "question": "Cáp Ericore loại E1 sử dụng khi chiều dài tản sét dưới bao nhiêu mét?",
+      "options": [
+        "40m",
+        "30m",
+        "50m",
+        "60m"
+      ],
+      "answer": 3,
+      "explanation": "Theo tài liệu kỹ thuật hệ thống chống sét <b>ERICO System 3000</b>: cáp thoát sét chống nhiễu Ericore loại <b>E1</b> dùng cho công trình có chiều dài tuyến cáp thoát sét <b>dưới 60 m</b> (công trình $\\ge 60\\text{ m}$ dùng loại cao cấp hơn E2)."
+    },
+    {
+      "question": "Phương pháp chống sét SAD có ưu điểm nào sau đây?",
+      "options": [
+        "Thời gian tác động rất nhanh",
+        "Bảo vệ thiết bị có công suất lớn",
+        "Có khả năng ghép nhiều tổ hợp nâng cao khả năng tản sét, nhưng giá thành rẻ",
+        "Khả năng tản dòng sét nhỏ"
+      ],
+      "answer": 0,
+      "explanation": "Theo <b>Slide Chương 14 P2 (tr.95)</b>: ưu điểm vượt trội nhất của diode thác lũ <b>SAD</b> là <b>thời gian tác động cực nhanh</b> ($< 1\\text{ ns}$) và điện áp kẹp chính xác (nhược điểm là khả năng tản dòng sét nhỏ và giá thành cao hơn MOV/GDT)."
+    },
+    {
+      "question": "Tốc độ đáp ứng của thiết bị cắt sét phải thỏa điều kiện nào sau đây?",
+      "options": [
+        "&lt; 10 ns",
+        "&lt; 2 ns",
+        "&lt; 5 ns",
+        "&lt; 15 ns"
+      ],
+      "answer": 2,
+      "explanation": "Theo <b>Giáo trình (tr.430, mục 12.9.3)</b> & <b>Slide Chương 14 P2 (tr.115)</b>: tốc độ đáp ứng (thời gian tác động) yêu cầu đối với thiết bị chống sét lan truyền phải <b>$< 5\\text{ ns}$</b> để kịp thời kẹp điện áp trước khi xung sét phá hỏng cách điện thiết bị."
+    }
+  ]
+}

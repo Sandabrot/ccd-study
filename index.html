@@ -165,7 +165,7 @@ header>div{display:flex;align-items:center;gap:6px}
 <dialog id="refPane" class="wide"></dialog>
 <dialog id="imgModal" class="imgdialog"></dialog>
 
-<script src="data/questions.js?v=20261230-2"></script>
+<script src="data/questions.js?v=20261230-3"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="typesetMath()"></script>
 <script>
@@ -175,6 +175,7 @@ const CHAPTERS = DATA.chapters;
 const D = DATA.questions;
 const NOTES = DATA.notes;
 const HANDBOOKS = DATA.handbooks || {};
+const CORE = D.filter(q => !q.bt);
 const EXTRA = D.filter(q => q.bt);
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const BY_ID = new Map(D.map(q => [q.id, q]));
@@ -261,7 +262,7 @@ function isMarked(id) {
   return s.marks.includes(id);
 }
 function chapterQs(chIdx) {
-  return D.filter(q => q.ch === chIdx);
+  return D.filter(q => !q.bt && q.ch === chIdx);
 }
 function mix(arr) {
   const a = arr.slice();
@@ -382,8 +383,8 @@ function chaptersGridHTML() {
 
   return `
     <div class="row mut" style="margin-top:26px">
-      <span>${D.length} câu hỏi · ${CHAPTERS.length} chương</span>
-      <button class="primary" onclick="begin(mix(D), 0)">▷　Luyện tổng hợp</button>
+      <span>${CORE.length} câu lý thuyết · ${CHAPTERS.length} chương</span>
+      <button class="primary" onclick="begin(mix(CORE), 0)">▷　Luyện tổng hợp</button>
     </div>
     <div class="grid">${cards}</div>
   `;
@@ -445,7 +446,7 @@ function renderTab() {
           <div>
             <b>BỘ ĐỀ BÀI TẬP</b>
             <h2>${EXTRA.length} câu bài tập tính toán</h2>
-            <div class="mut">Tổng hợp Chương 3, 4, 6, 7, 8, 9, 10 & 11 · Kèm sơ đồ mạch, hình ảnh và giải chi tiết</div>
+            <div class="mut">Tổng hợp Chương 3, 4, 6, 7, 8, 9, 10 & 11 · Đã tách riêng khỏi lý thuyết từng chương, kèm sơ đồ mạch & giải chi tiết</div>
           </div>
           <button class="primary" onclick="begin(EXTRA, 0)">Luyện ${EXTRA.length} câu</button>
         </div>
@@ -569,7 +570,7 @@ function renderTab() {
   if (tab === 9) {
     app.innerHTML = `
       <h1>Ghi nhớ lý thuyết</h1>
-      <p class="mut" style="margin-top:0">Tóm tắt trọng tâm, công thức và bảng tra cứu nhanh cho 11 chương Cung cấp điện.</p>
+      <p class="mut" style="margin-top:0">Tóm tắt trọng tâm, công thức và bảng tra cứu nhanh cho ${CHAPTERS.length} chương Cung cấp điện.</p>
       ${notesHTML()}
     `;
     typesetMath(app);
@@ -1044,7 +1045,7 @@ function profile() {
     </div>
     <h2 style="margin:18px 0"><i class="avatar">C</i>Sinh viên CCD</h2>
     <progress value="${doneAll}" max="${D.length}"></progress>
-    <footer>${doneAll} / ${D.length} đã học (Chương 1 – 11)</footer>
+    <footer>${doneAll} / ${D.length} đã học (Chương 1 – ${CHAPTERS.length})</footer>
     <p>${okAll} câu đúng · ${pct}% chính xác · Điểm trung bình ${avg}</p>
     <p class="mut" style="font-size:13px">Toàn bộ tiến độ, câu sai, câu đã lưu và lịch sử thi thử đang được lưu tự động trên trình duyệt này. Bạn có thể xuất file sao lưu để chuyển sang máy khác.</p>
     <div style="display:grid;gap:8px;margin-top:16px">

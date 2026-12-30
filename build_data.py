@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 r"""
-Build script for CCD Study (Cung cấp điện · Chương 1 – 11).
-Reads source quiz HTML files from E:\LEARNING\Năm 2\CCD\Trắc nghiệm Sang Lê,
+Build script for CCD Study (Cung cấp điện · Chương 1 – 14).
+Reads source quiz HTML files from E:\LEARNING\Năm 2\CCD\Trắc nghiệm Sang Lê
+plus verified JSON data for Chapters 12–14 (data/ch12_14.json),
 extracts & deduplicates embedded PNG images to assets/img/,
+separates calculation exercises into the featured exercise deck,
 and generates data/questions.js for index.html.
 """
 import os
@@ -253,6 +255,24 @@ CHAPTER_SPECS = [
         "color": "#dc2626",
         "files": [("trac-nghiem-ccd-chuong-11.html", "")],
     },
+    {
+        "num": 12,
+        "title": "An toàn điện, công cụ và sơ cứu người bị điện giật",
+        "color": "#0d9488",
+        "json_key": "12",
+    },
+    {
+        "num": 13,
+        "title": "Các biện pháp bảo vệ an toàn cho người và thiết bị",
+        "color": "#2563eb",
+        "json_key": "13",
+    },
+    {
+        "num": 14,
+        "title": "Hệ thống nối đất và chống sét",
+        "color": "#ea580c",
+        "json_key": "14",
+    },
 ]
 
 # Identify exercise (Bài tập) questions from split files + curated exercise numbers for Ch 7, 9, 10, 11
@@ -274,38 +294,29 @@ EXTRA_BT_NUMS = {
     },
 }
 
+ch12_14_path = os.path.join(DATA_DIR, "ch12_14.json")
+with open(ch12_14_path, "r", encoding="utf-8") as fp:
+    CH12_14_DATA = json.load(fp)
+
 chapters = []
 questions = []
 handbooks = {}
 gid = 0
 
 for ch_idx, spec in enumerate(CHAPTER_SPECS):
-    ch_count = 0
+    ch_theory_count = 0
+    ch_bt_count = 0
     ch_num = spec["num"]
-    for fn, sub_label in spec["files"]:
-        raw_qs, raw_txt = load_questions(fn)
-        if fn == "trac-nghiem-ccd-chuong-3.html":
-            handbooks["c3"] = extract_handbook(raw_txt)
-        elif fn == "trac-nghiem-ccd-chuong-4.html":
-            handbooks["c4"] = extract_handbook(raw_txt)
 
+    if "json_key" in spec:
+        raw_qs = CH12_14_DATA[spec["json_key"]]
         for local_i, item in enumerate(raw_qs, start=1):
-            q_html = extract_images_in_html(item.get("question", ""))
-            d_html = extract_images_in_html(item.get("diagram", ""))
-            e_html = extract_images_in_html(item.get("explanation", ""))
-            opts = [extract_images_in_html(o) for o in item.get("options", [])]
-
-            is_bt = (
-                (sub_label == "Bài tập")
-                or (norm_key(item.get("question", "")) in bt_keys)
-                or (local_i in EXTRA_BT_NUMS.get(ch_num, set()))
-            )
-            if sub_label:
-                tag = f"Chương {ch_num} · {sub_label} · Câu {local_i}"
-            elif is_bt:
-                tag = f"Chương {ch_num} · Bài tập · Câu {local_i}"
-            else:
-                tag = f"Chương {ch_num} · Câu {local_i}"
+            q_html = item.get("question", "")
+            d_html = item.get("diagram", "")
+            e_html = item.get("explanation", "")
+            opts = item.get("options", [])
+            is_bt = bool(item.get("bt", False))
+            tag = f"Chương {ch_num} · Bài tập · Câu {local_i}" if is_bt else f"Chương {ch_num} · Câu {local_i}"
 
             plain_parts = [strip_html(q_html), strip_html(d_html)] + [strip_html(o) for o in opts] + [strip_html(e_html)]
             plain = " ".join(p for p in plain_parts if p)
@@ -325,14 +336,66 @@ for ch_idx, spec in enumerate(CHAPTER_SPECS):
                 q_obj["diagram"] = d_html
             questions.append(q_obj)
             gid += 1
-            ch_count += 1
+            if is_bt:
+                ch_bt_count += 1
+            else:
+                ch_theory_count += 1
+    else:
+        for fn, sub_label in spec["files"]:
+            raw_qs, raw_txt = load_questions(fn)
+            if fn == "trac-nghiem-ccd-chuong-3.html":
+                handbooks["c3"] = extract_handbook(raw_txt)
+            elif fn == "trac-nghiem-ccd-chuong-4.html":
+                handbooks["c4"] = extract_handbook(raw_txt)
+
+            for local_i, item in enumerate(raw_qs, start=1):
+                q_html = extract_images_in_html(item.get("question", ""))
+                d_html = extract_images_in_html(item.get("diagram", ""))
+                e_html = extract_images_in_html(item.get("explanation", ""))
+                opts = [extract_images_in_html(o) for o in item.get("options", [])]
+
+                is_bt = (
+                    (sub_label == "Bài tập")
+                    or (norm_key(item.get("question", "")) in bt_keys)
+                    or (local_i in EXTRA_BT_NUMS.get(ch_num, set()))
+                )
+                if sub_label:
+                    tag = f"Chương {ch_num} · {sub_label} · Câu {local_i}"
+                elif is_bt:
+                    tag = f"Chương {ch_num} · Bài tập · Câu {local_i}"
+                else:
+                    tag = f"Chương {ch_num} · Câu {local_i}"
+
+                plain_parts = [strip_html(q_html), strip_html(d_html)] + [strip_html(o) for o in opts] + [strip_html(e_html)]
+                plain = " ".join(p for p in plain_parts if p)
+
+                q_obj = {
+                    "id": gid,
+                    "ch": ch_idx,
+                    "tag": tag,
+                    "bt": is_bt,
+                    "q": q_html,
+                    "opts": opts,
+                    "ans": int(item["answer"]),
+                    "exp": e_html,
+                    "plain": plain,
+                }
+                if d_html:
+                    q_obj["diagram"] = d_html
+                questions.append(q_obj)
+                gid += 1
+                if is_bt:
+                    ch_bt_count += 1
+                else:
+                    ch_theory_count += 1
 
     chapters.append({
         "id": ch_idx,
         "num": ch_num,
         "title": spec["title"],
         "color": spec["color"],
-        "count": ch_count,
+        "count": ch_theory_count,
+        "btCount": ch_bt_count,
     })
 
 # Structured study notes for "Trọng tâm từng chương" & "Ghi nhớ lý thuyết"
@@ -484,6 +547,47 @@ $Q_{bù} = P \\cdot (\\tan\\varphi_1 - \\tan\\varphi_2)$ (kVAr).<br>
 <b>Biện pháp:</b> Mắc nối tiếp <b>cuộn kháng cản/lọc hài (detuned reactor)</b> với tụ bù (thường $p = 7\\%$ để tránh cộng hưởng bậc 5 hoặc $p = 14\\%$ cho bậc 3), bộ lọc thụ động LC hoặc bộ lọc tích cực (Active Harmonic Filter – AHF).</p>
 """,
     },
+    {
+        "ch": 11,
+        "html": """
+<p>Tác dụng của dòng điện lên cơ thể người, các ngưỡng dòng/áp an toàn, chu kỳ kiểm tra dụng cụ cách điện và quy trình cấp cứu người bị điện giật.</p>
+<h3>Ngưỡng an toàn & điện áp tiếp xúc / điện áp bước</h3>
+<p><b>Dòng điện an toàn lớn nhất:</b> Xoay chiều (AC) $< 10\\text{ mA}$, một chiều (DC) $< 50\\text{ mA}$.<br>
+<b>Điện áp an toàn (IEC 60364-4-41):</b> Môi trường khô $< 50\\text{ V}$ AC ($\\le 120\\text{ V}$ DC); môi trường ẩm ướt $< 25\\text{ V}$; ngập nước $< 12\\text{ V}$.<br>
+<b>Điện áp bước:</b> Khi chạm đất, cấm người lại gần trong phạm vi <b>4–5 m</b> (trong nhà) và <b>8–10 m</b> (ngoài trời).</p>
+<h3>Chu kỳ kiểm tra định kỳ dụng cụ an toàn điện</h3>
+<p><b>Găng tay & ủng cách điện:</b> 6 tháng/lần · <b>Thang xếp (thử tải 200 kg/5 phút):</b> 1 năm/lần · <b>Kìm cách điện:</b> 2 năm/lần · <b>Sào đo điện:</b> 3 năm/lần.</p>
+<h3>Sơ cứu người bị điện giật</h3>
+<p>Việc đầu tiên bắt buộc là <b>cắt điện hoặc cô lập nạn nhân khỏi nguồn điện</b> an toàn. Hô hấp nhân tạo hiệu quả nhất là <b>miệng–miệng</b> (khởi đầu 5 lần trong 10 giây); ép tim ngoài lồng ngực <b>60 lần/phút</b>; kết hợp ép tim – thổi ngạt theo tỷ lệ <b>5:1</b> (12 chu kỳ/phút).</p>
+""",
+    },
+    {
+        "ch": 12,
+        "html": """
+<p>Các nhóm biện pháp bảo vệ an toàn cho người (tiếp xúc trực tiếp, gián tiếp, SELV/PELV/FELV, RCD), bảo vệ thiết bị và cấp bảo vệ vỏ thiết bị theo mã IP.</p>
+<h3>Bảo vệ chống điện giật cho người</h3>
+<p><b>Chống tiếp xúc trực tiếp (3 nhóm):</b> Bọc cách điện, rào chắn/tấm chắn, đặt ngoài tầm tay với, giới hạn dòng và bảo vệ bổ sung bằng <b>RCD $\\le 30\\text{ mA}$</b>.<br>
+<b>Chống tiếp xúc gián tiếp:</b> Nối đất vỏ kim loại thiết bị, nối liên kết đẳng thế, tự động cắt nguồn khi sự cố chạm vỏ.<br>
+<b>Chống đồng thời trực tiếp & gián tiếp:</b> Dùng điện áp cực thấp <b>SELV</b> (cách ly hoàn toàn, <b>không nối đất</b>), <b>PELV</b> (có nối đất bảo vệ). Lưu ý <b>FELV</b> là hệ thống <i>chức năng</i> điện áp cực thấp.<br>
+<b>Chống cháy bằng RCD:</b> Dòng tác động dư $I_{\\Delta n} \\le 300\\text{ mA}$ (QCVN 12:2014/BXD).</p>
+<h3>Mã bảo vệ chống xâm nhập IP (IEC 60529)</h3>
+<p><b>Chữ số thứ 1 (0–6):</b> Chống vật thể rắn & bụi (2: $> 12{,}5\\text{ mm}$; 5: chống bụi; 6: kín bụi hoàn toàn).<br>
+<b>Chữ số thứ 2 (0–8):</b> Chống chất lỏng/nước (0: không chống nước; 5: tia nước phun; 8: ngâm liên tục). Ví dụ: <b>IP25</b> (rắn $> 12{,}5\\text{ mm}$ + nước phun), <b>IP50</b> (chống bụi + không chống nước), <b>IP68</b> (kín bụi + ngâm nước liên tục).</p>
+""",
+    },
+    {
+        "ch": 13,
+        "html": """
+<p>Phân loại sơ đồ nối đất hạ áp (TT, TN-C, TN-S, TN-C-S, IT), quy chuẩn thi công & đo điện trở nối đất, bảo vệ chống sét đánh trực tiếp (Franklin, ESE) và chống sét lan truyền (SSD, SRF, SPD tín hiệu).</p>
+<h3>Sơ đồ nối đất & yêu cầu kỹ thuật</h3>
+<p><b>Ký hiệu:</b> Chữ đầu chỉ nguồn (<b>T</b>: trung tính nối đất; <b>I</b>: cách ly/trở kháng cao); chữ hai chỉ vỏ thiết bị (<b>T</b>: nối đất độc lập; <b>N</b>: nối dây trung tính/PE từ nguồn). Trong nhà ở/công cộng chỉ dùng <b>TT, TN-S, IT</b>; phòng mổ y tế bắt buộc dùng <b>IT</b>.<br>
+<b>Tiết diện dây PE:</b> $S_{ph} \\le 16\\text{ mm}^2 \\Rightarrow S_{PE} = S_{ph}$; $16 < S_{ph} \\le 35\\text{ mm}^2 \\Rightarrow 16\\text{ mm}^2$; $S_{ph} > 35\\text{ mm}^2 \\Rightarrow S_{ph}/2$. Dây PE đi riêng tối thiểu 2,5 mm² (có bảo vệ cơ) / 4 mm² (không bảo vệ cơ). Dây thép chôn đất không chống ăn mòn $\\ge 50\\text{ mm}^2$.<br>
+<b>Cọc & điện trở nối đất:</b> Cọc thép bọc đồng $\\Phi = 13\\text{--}16\\text{ mm}$, dài 2,4 m hoặc 3 m, khoảng cách cọc $a \\ge 2L$ (tránh hiệu ứng màn che), liên kết bằng cáp đồng trần ($\\ge 50\\text{ mm}^2$ cho chống sét). Yêu cầu $R_đ \\le 4\\,\\Omega$ (trung tính MBA, an toàn, thông tin) và $R_đ \\le 10\\,\\Omega$ (chống sét). Đo bằng 3 cực/Ampere–Volt kế khoảng cách cọc $\\ge 20\\text{ m}$.</p>
+<h3>Bảo vệ chống sét trực tiếp & lan truyền</h3>
+<p><b>Chống sét trực tiếp:</b> Hệ thống bên ngoài gồm bộ phận thu sét, dây dẫn xuống đất ($\\ge 2$ dây nếu công trình cao $\\ge 28\\text{ m}$; cáp chống nhiễu Ericore 7 lớp, E1 cho chiều dài $< 60\\text{ m}$) và mạng nối đất. Kim Franklin: góc bảo vệ <b>45°</b> (1 kim / công trình $< 20\\text{ m}$) và <b>60°</b> (giữa 2 kim). Kim phóng điện sớm ESE tuân thủ <b>TCVN 8071:2009 / NFC 17-102</b>, 4 cấp bảo vệ (TCVN 9888:2013).<br>
+<b>Chống sét lan truyền:</b> Xung <b>8/20 µs</b> (sét cảm ứng) và <b>10/350 µs</b> (sét trực tiếp). <b>Cắt sét (SSD)</b> mắc song song (MOV, TDS/TSG) bảo vệ điện cơ/chiếu sáng; <b>Lọc sét (SRF)</b> mắc nối tiếp (cắt sơ cấp + lọc LC + cắt thứ cấp, điện áp thông qua $< 240\\text{ V}$) bảo vệ điện tử; đường tín hiệu dùng 4 công nghệ (GDT, MOV, <b>SAD</b>/TVS tác động cực nhanh, hỗn hợp). Tốc độ đáp ứng SPD yêu cầu <b>$< 5\\text{ ns}$</b>.</p>
+""",
+    },
 ]
 
 payload = {
@@ -499,11 +603,13 @@ with open(out_js, "w", encoding="utf-8") as fp:
     json.dump(payload, fp, ensure_ascii=False, separators=(",", ":"))
     fp.write(";\n")
 
+theory_total = sum(1 for q in questions if not q["bt"])
 bt_total = sum(1 for q in questions if q["bt"])
 print(f"Built {out_js}")
 print(f"  Chapters : {len(chapters)}")
-print(f"  Questions: {len(questions)} (Bai tap tagged: {bt_total})")
+print(f"  Questions: {len(questions)} (Ly thuyet: {theory_total} | Bai tap: {bt_total})")
 print(f"  Images   : {len(saved_images)} unique PNGs ({sum(saved_images.values()) / 1024:.1f} KB total)")
 print(f"  Data JS  : {os.path.getsize(out_js) / 1024:.1f} KB")
 for c in chapters:
-    print(f"    Ch {c['num']:2d}: {c['count']:3d} cau - {c['title']}")
+    bt_note = f" (+ {c['btCount']:2d} BT)" if c["btCount"] else ""
+    print(f"    Ch {c['num']:2d}: {c['count']:3d} LT{bt_note:10s} - {c['title']}")
