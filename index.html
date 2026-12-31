@@ -45,26 +45,90 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <style>
 *{box-sizing:border-box}
-body{--bg:#f5f7fd;--paper:white;--ink:#172640;--mut:#607088;--line:#dfe5ef;--blue:#3655d9;--light:#edf1ff;margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Arial,sans-serif}
-body.dark{--bg:#101626;--paper:#1b253a;--ink:#eef3ff;--mut:#b3c0dc;--line:#33415c;--blue:#a6baff;--light:#29395b;color-scheme:dark}
+body{--bg:#f4f7fe;--paper:white;--ink:#172640;--mut:#607088;--line:#dfe5ef;--blue:#2b4fd8;--light:#edf1ff;margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Arial,sans-serif;position:relative;min-height:100dvh}
+body.dark{--bg:#0e1525;--paper:#192338;--ink:#eef3ff;--mut:#b3c0dc;--line:#31415e;--blue:#9cb4ff;--light:#263759;color-scheme:dark}
+
+/* Subtle Electrical Engineering / Power-Supply Ambient Backdrop */
+.bg-emblem{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  overflow:hidden;
+}
+.bg-emblem::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(660px 440px at 96% 4%, rgba(37,99,235,.09), transparent 68%),
+    radial-gradient(520px 380px at 22% 96%, rgba(245,158,11,.075), transparent 70%),
+    radial-gradient(rgba(37,99,235,.055) 1px, transparent 1px);
+  background-size:auto, auto, 28px 28px;
+}
+body.dark .bg-emblem::before{
+  background:
+    radial-gradient(660px 440px at 96% 4%, rgba(59,130,246,.15), transparent 68%),
+    radial-gradient(520px 380px at 22% 96%, rgba(250,204,21,.08), transparent 70%),
+    radial-gradient(rgba(147,197,253,.06) 1px, transparent 1px);
+  background-size:auto, auto, 28px 28px;
+}
+.bg-emblem svg.grid-ribbon{
+  position:absolute;
+  top:0;
+  right:0;
+  width:min(540px, 68vw);
+  height:auto;
+  opacity:.085;
+}
+body.dark .bg-emblem svg.grid-ribbon{
+  opacity:.12;
+}
+.bg-emblem svg.watermark{
+  position:absolute;
+  right:-22px;
+  bottom:-26px;
+  width:min(450px, 60vw);
+  height:auto;
+  opacity:.058;
+  color:#1d4ed8;
+}
+body.dark .bg-emblem svg.watermark{
+  opacity:.075;
+  color:#60a5fa;
+}
+
+aside,main{position:relative;z-index:1}
 aside,header,article,details{background:var(--paper);border:1px solid var(--line)}
-aside{position:fixed;inset:0 auto 0 0;width:244px;padding:24px 15px;overflow:auto}
+aside{position:fixed;inset:0 auto 0 0;width:244px;padding:22px 15px;overflow:auto;border-top:3px solid #2563eb}
 main{margin-left:244px}
 header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header{padding:14px 4%;color:var(--mut);font-size:14px}
+header{padding:14px 4%;color:var(--mut);font-size:14px;border-top:3px solid #2563eb}
 section{width:92%;max-width:1160px;margin:32px auto}
 button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 14px;max-width:100%}
 button,summary{cursor:pointer;font-weight:600}
 button:hover,.active{color:var(--blue);background:var(--light)}
 button:disabled{opacity:.5;cursor:default}
-.primary,.primary:hover{background:#3756da;color:white;border:0;box-shadow:0 3px 8px #3555d522}
+.primary,.primary:hover{background:linear-gradient(135deg,#2b4fd8,#1e3cb5);color:white;border:0;box-shadow:0 3px 10px rgba(37,99,235,.22)}
 aside small{margin:16px 10px 6px}
 nav button{display:block;text-align:left;width:100%;color:var(--mut);border:none;margin:2px 0;padding:9px 12px}
 b,summary{color:var(--blue)}
 small{font-size:11px;letter-spacing:1px;font-weight:bold;display:block;margin:25px 10px 10px}
 small,footer,.mut{color:var(--mut)}
-.logo{font-size:21px;font-weight:bold;margin-left:7px}
-.logo i{background:#3856de;color:white;border-radius:12px;padding:8px;margin-right:8px;font-style:normal}
+.logo{font-size:21px;font-weight:bold;margin-left:5px;display:flex;align-items:center;gap:8px}
+.logo i{
+  background:linear-gradient(135deg,#2563eb,#1e3a8a);
+  color:#fde047;
+  border-radius:11px;
+  width:34px;
+  height:34px;
+  display:inline-grid;
+  place-items:center;
+  font-style:normal;
+  font-size:18px;
+  box-shadow:0 2px 8px rgba(37,99,235,.32);
+  border:1px solid rgba(250,204,21,.45);
+}
 h1{font-size:31px;line-height:1.2;letter-spacing:-1px;margin:0 0 10px}
 h2{font-size:21px;margin-top:28px}
 h3{font-size:18px;line-height:1.4}
@@ -92,7 +156,8 @@ summary{line-height:1.6}
 input{width:100%}
 
 @media(max-width:980px){
-  aside{position:static;width:100%;padding:14px}
+  aside{position:static;width:100%;padding:14px;border-top:3px solid #2563eb}
+  header{border-top:1px solid var(--line)}
   main{margin:0}
   nav{display:flex;overflow:auto;margin-top:12px}
   nav button{white-space:nowrap;width:auto}
@@ -137,8 +202,48 @@ input{width:100%}
 .nums button.current:is(.ok,.bad){box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px var(--tone)}
 .quiz button.opt.active,.quiz button.opt.active:hover,.nums button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:none}
 .quiz button.opt.active > span{background:var(--paper);color:var(--ink)}
-.extra{border-left:5px solid var(--blue);background:linear-gradient(110deg,var(--paper),var(--light))}
-.extra h2{margin:4px 0}.extra progress{margin-top:12px}
+.extra.power-card{
+  position:relative;
+  overflow:hidden;
+  border:1px solid #1e40af;
+  border-left:6px solid #facc15;
+  background:linear-gradient(122deg,#172554 0%,#1d4ed8 56%,#2563eb 100%);
+  color:#f0f6ff;
+  box-shadow:0 8px 24px rgba(29,78,216,.22);
+}
+body.dark .extra.power-card{
+  background:linear-gradient(122deg,#0f1d45 0%,#1e3a8a 58%,#1d4ed8 100%);
+  border-color:#3b82f6;
+}
+.extra.power-card .power-card-bg{
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  width:210px;
+  height:auto;
+  opacity:.15;
+  pointer-events:none;
+}
+.extra.power-card > *{position:relative;z-index:1}
+.extra.power-card b{color:#fde047;letter-spacing:.6px;font-size:13px}
+.extra.power-card h2{margin:4px 0;color:#ffffff}
+.extra.power-card .mut,.extra.power-card footer{color:rgba(235,245,255,.88)}
+.extra.power-card progress{margin-top:14px;accent-color:#facc15}
+.extra.power-card .btn-volt{
+  background:linear-gradient(135deg,#fde047,#f59e0b);
+  color:#172554;
+  border:0;
+  font-weight:700;
+  padding:11px 18px;
+  box-shadow:0 4px 12px rgba(0,0,0,.22);
+}
+.extra.power-card .btn-volt:hover{
+  background:linear-gradient(135deg,#fef08a,#fbbf24);
+  color:#0f172a;
+}
+.extra:not(.power-card){border-left:5px solid var(--blue);background:linear-gradient(110deg,var(--paper),var(--light))}
+.extra:not(.power-card) h2{margin:4px 0}.extra:not(.power-card) progress{margin-top:12px}
 
 dialog{border:1px solid var(--line);border-radius:18px;color:var(--ink);background:var(--paper);width:min(460px,94vw);max-height:86dvh;padding:24px;overflow:auto}
 dialog::backdrop{background:#12183480}
@@ -180,8 +285,55 @@ header>div{display:flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
+<!-- Subtle Power-Supply Engineering Backdrop: Switchboard, High-Voltage Grid & Lightning -->
+<div class="bg-emblem" aria-hidden="true">
+  <svg class="grid-ribbon" viewBox="0 0 600 220" fill="none">
+    <path d="M600 0H140C235 66 340 42 435 106C495 148 552 154 600 132V0Z" fill="#2563eb"/>
+    <path d="M180 34H580M240 58H580M300 82H580" stroke="#93c5fd" stroke-width="2" stroke-dasharray="8 8" opacity=".7"/>
+    <path d="M220 120Q260 66 300 120T380 120T460 120T540 120" stroke="#facc15" stroke-width="3" fill="none" opacity=".8"/>
+    <polygon points="528,18 498,74 522,74 510,122 558,60 532,60" fill="#facc15"/>
+  </svg>
+  <svg class="watermark" viewBox="0 0 280 260" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Industrial Electrical Switchboard / Distribution Cabinet (Tủ điện MSB) -->
+    <rect x="86" y="42" width="152" height="196" rx="10" stroke-width="4"/>
+    <line x1="86" y1="88" x2="238" y2="88" stroke-width="3"/>
+    <!-- 3 Analog Meters (V, A, cosφ) -->
+    <circle cx="118" cy="65" r="13"/>
+    <path d="M118 65L125 58" stroke-width="2.5"/>
+    <circle cx="162" cy="65" r="13"/>
+    <path d="M162 65L168 57" stroke-width="2.5"/>
+    <circle cx="206" cy="65" r="13"/>
+    <path d="M206 65L200 58" stroke-width="2.5"/>
+    <!-- 3-Phase Busbars inside Cabinet -->
+    <line x1="104" y1="106" x2="220" y2="106" stroke-width="3.5"/>
+    <line x1="104" y1="116" x2="220" y2="116" stroke-width="3.5"/>
+    <line x1="104" y1="126" x2="220" y2="126" stroke-width="3.5"/>
+    <!-- MCB / MCCB Breaker Modules -->
+    <rect x="104" y="142" width="24" height="38" rx="3"/>
+    <rect x="111" y="152" width="10" height="14" rx="1.5" fill="currentColor"/>
+    <rect x="136" y="142" width="24" height="38" rx="3"/>
+    <rect x="143" y="152" width="10" height="14" rx="1.5" fill="currentColor"/>
+    <rect x="168" y="142" width="24" height="38" rx="3"/>
+    <rect x="175" y="152" width="10" height="14" rx="1.5" fill="currentColor"/>
+    <rect x="200" y="142" width="20" height="38" rx="3"/>
+    <!-- High-Voltage Warning Triangle + Lightning Bolt on Lower Panel -->
+    <polygon points="162,190 142,226 182,226" stroke-width="3"/>
+    <polygon points="164,199 155,214 162,214 159,223 170,210 163,210" fill="currentColor" stroke="none"/>
+    <!-- Transformer Dual-Coil Symbol & Ground PE on Left -->
+    <circle cx="44" cy="112" r="22" stroke-width="3.5"/>
+    <circle cx="44" cy="144" r="22" stroke-width="3.5"/>
+    <line x1="44" y1="62" x2="44" y2="90" stroke-width="3.5"/>
+    <line x1="44" y1="166" x2="44" y2="206" stroke-width="3.5"/>
+    <line x1="26" y1="206" x2="62" y2="206" stroke-width="3.5"/>
+    <line x1="33" y1="215" x2="55" y2="215" stroke-width="3"/>
+    <line x1="39" y1="224" x2="49" y2="224" stroke-width="3"/>
+    <!-- Connecting Power Feed Bus -->
+    <path d="M44 62H86" stroke-width="3.5"/>
+  </svg>
+</div>
+
 <aside>
-  <div class="logo"><i>◫</i>CCD<b>Study</b></div>
+  <div class="logo"><i>⚡</i><span>CCD<b>Study</b></span></div>
   <small>CUNG CẤP ĐIỆN</small>
   <nav id="menu"></nav>
   <footer id="stats"></footer>
@@ -193,8 +345,8 @@ header>div{display:flex;align-items:center;gap:6px}
       <button onclick="openSearch()">⌕ Tìm câu hỏi</button>
       <button aria-label="Sáng tối" title="Chuyển chế độ Sáng / Tối" onclick="toggleDark()">◐</button>
     </div>
-    <button id="account" class="primary" onclick="profile()">Tiến độ & JSON</button>
-    <span id="sync">Lưu trên máy</span>
+    <button id="account" class="primary" onclick="profile()">Hồ sơ</button>
+    <div id="sync">Lưu trên máy</div>
   </header>
   <section id="app"></section>
 </main>
@@ -298,6 +450,19 @@ const BOOK_SVG = `<svg width="76" height="55" viewBox="0 0 80 58" fill="none" st
 const ICON_CHECK = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>`;
 const ICON_CROSS = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19L19 5"/></svg>`;
 
+const POWER_EMBLEM_SVG = `<svg class="power-card-bg" viewBox="0 0 240 180" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <rect x="96" y="16" width="122" height="148" rx="9" stroke-width="3.5"/>
+  <line x1="96" y1="54" x2="218" y2="54"/>
+  <circle cx="122" cy="35" r="10"/><path d="M122 35L128 29"/>
+  <circle cx="157" cy="35" r="10"/><path d="M157 35L162 29"/>
+  <circle cx="192" cy="35" r="10"/><path d="M192 35L187 29"/>
+  <line x1="110" y1="70" x2="204" y2="70"/><line x1="110" y1="79" x2="204" y2="79"/>
+  <rect x="112" y="92" width="22" height="30" rx="2.5"/><rect x="146" y="92" width="22" height="30" rx="2.5"/><rect x="180" y="92" width="22" height="30" rx="2.5"/>
+  <polygon points="157,130 143,155 171,155"/>
+  <polygon points="158,136 152,147 157,147 155,153 163,144 158,144" fill="#fde047" stroke="none"/>
+  <polygon points="56,20 26,86 50,86 38,144 82,72 58,72" fill="#fde047" stroke="none"/>
+</svg>`;
+
 function defaultState() {
   return {
     dark: false,
@@ -307,41 +472,6 @@ function defaultState() {
     cur: null,     // session { ids, mode, i, picks, endAt, done, route, fromTab }
     inQuiz: false, // whether user is currently viewing the quiz screen
   };
-}
-
-let lastSaved;
-function localStatus(msg){document.getElementById("sync").textContent=msg}
-function validateBackup(data){
-  const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
-  const id=v=>Number.isInteger(v)&&BY_ID.has(v);
-  const result=h=>obj(h)&&Number.isFinite(h.at)&&[0,2,5].includes(h.mode)&&Number.isInteger(h.total)&&Number.isInteger(h.ok)&&h.total>0&&h.ok>=0&&h.ok<=h.total&&/^\d+(\.\d+)?$/.test(String(h.score))&&Number(h.score)<=10;
-  const r=data?.cur;
-  if(!obj(data)||!obj(data.ans)||!Object.entries(data.ans).every(([k,v])=>String(Number(k))===k&&id(Number(k))&&typeof v==="boolean")||
-    !Array.isArray(data.marks)||!data.marks.every(id)||!Array.isArray(data.hist)||!data.hist.every(result))throw Error("backup");
-  if(r!=null&&(!obj(r)||!Array.isArray(r.ids)||!r.ids.length||!r.ids.every(id)||!Number.isInteger(r.i)||!idIndex(r.i,r.ids)||![0,2,5].includes(r.mode)||
-    !obj(r.picks)||!Object.entries(r.picks).every(([k,v])=>idIndex(+k,r.ids)&&Number.isInteger(v)&&v>=-1&&v<=5)||
-    (r.result&&!result(r.result))||(r.route!=null&&!/^[a-z0-9_-]+$/i.test(r.route))||(r.fromTab!=null&&!idIndex(r.fromTab,TABS))||(r.endAt!=null&&!Number.isFinite(r.endAt))))throw Error("session");
-  return {dark:!!data.dark,ans:data.ans,marks:data.marks,hist:data.hist,cur:r||null,inQuiz:false};
-}
-function idIndex(i,arr){return Number.isInteger(i)&&i>=0&&i<arr.length}
-function previousCopies(){
-  const out=[];
-  try{
-    for(let i=0;i<localStorage.length;i++){
-      const k=localStorage.key(i);
-      if(!k?.startsWith(STORAGE_KEY+":"))continue;
-      try{
-        const raw=JSON.parse(localStorage.getItem(k));
-        const data=validateBackup(raw.payload?JSON.parse(raw.payload):raw);
-        if(Object.keys(data.ans).length||data.hist.length||data.cur||data.marks.length)out.push(data);
-      }catch{}
-    }
-  }catch{}
-  return out;
-}
-function oldFiles(){
-  const copies=previousCopies();
-  return copies.length?'<details><summary>Bản lưu cũ trên máy ('+copies.length+')</summary><p>Chỉ xuất bản của bạn rồi nhập JSON nếu muốn dùng lại.</p>'+copies.map((v,i)=>'<p><button onclick="exportBackup(previousCopies()['+i+'])">Xuất JSON bản '+(i+1)+'</button> · '+Object.keys(v.ans).length+' câu · '+v.hist.length+' lượt</p>').join('')+'</details>':'';
 }
 
 let s = loadState();
@@ -354,7 +484,7 @@ let bankTimer = null;
 
 function loadState() {
   try {
-    const raw = lastSaved = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
     return Object.assign(defaultState(), parsed);
@@ -365,16 +495,9 @@ function loadState() {
 
 function save() {
   try {
-    if(localStorage.getItem(STORAGE_KEY)!==lastSaved){
-      localStatus("Bản khác đã lưu · Xuất JSON trước khi tải lại");
-      return false;
-    }
-    const next=JSON.stringify(s);
-    localStorage.setItem(STORAGE_KEY,next);
-    lastSaved=next;
-    localStatus("Đã lưu trên máy");
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
   } catch (e) {
-    localStatus("Không lưu được · Hãy xuất JSON");return false;
+    console.warn("Save failed:", e);
   }
   renderMenu();
 }
@@ -593,14 +716,15 @@ function renderTab(urlParams = null) {
     app.innerHTML = `
       <h1>Tổng quan</h1>
       ${resumeCard}
-      <article class="extra">
+      <article class="extra power-card">
+        ${POWER_EMBLEM_SVG}
         <div class="row">
           <div>
-            <b>BỘ ĐỀ BÀI TẬP</b>
+            <b>⚡ BỘ ĐỀ BÀI TẬP TÍNH TOÁN</b>
             <h2>${EXTRA.length} câu bài tập tính toán</h2>
-            <div class="mut">Tổng hợp Chương 3, 4, 6, 7, 8, 9, 10 & 11 · Đã tách riêng khỏi lý thuyết từng chương, kèm sơ đồ mạch & giải chi tiết</div>
+            <div class="mut">Tổng hợp Chương 3, 4, 6, 7, 8, 9, 10 &amp; 11 · Đã tách riêng khỏi lý thuyết từng chương, kèm sơ đồ mạch &amp; giải chi tiết</div>
           </div>
-          <button class="primary" onclick="startExtra()">Luyện ${EXTRA.length} câu</button>
+          <button class="btn-volt" onclick="startExtra()">Luyện ${EXTRA.length} câu</button>
         </div>
         <progress value="${doneExtra}" max="${EXTRA.length}"></progress>
         <footer>${doneExtra} / ${EXTRA.length} đã học</footer>
@@ -704,8 +828,8 @@ function renderTab(urlParams = null) {
     const items = s.hist.length
       ? s.hist.map(h => `
           <article class="row">
-            <span>${fmtDate(h.at)} · <b>${modeLabel(h.mode)}</b> · Đúng ${Number(h.ok)}/${Number(h.total)}</span>
-            <label>${Number(h.score)}/10</label>
+            <span>${fmtDate(h.at)} · <b>${modeLabel(h.mode)}</b> · Đúng ${h.ok}/${h.total}</span>
+            <label>${h.score}/10</label>
           </article>`).join("")
       : `<article class="mut">Chưa có lượt hoàn thành.</article>`;
 
@@ -892,7 +1016,6 @@ function begin(list, mode = 0, opts = {}) {
   const route = opts.route || (mode === 5 ? "ThiThu" : mode === 2 ? "Flashcard" : "LuyenTap");
   const startIdx = (typeof opts.startIdx === "number" && opts.startIdx >= 0 && opts.startIdx < ids.length) ? opts.startIdx : 0;
   active = {
-    session:crypto.randomUUID(),
     ids,
     mode,
     i: startIdx,
@@ -923,7 +1046,7 @@ function resume(opts = {}) {
     active.route = active.mode === 5 ? "ThiThu" : active.mode === 2 ? "Flashcard" : "LuyenTap";
   }
   s.inQuiz = true;
-  if (!opts.restoring) save();
+  save();
   drawerOpen = false;
   if (!opts.skipUrl) {
     setUrl(active.route, null, !!opts.replace);
@@ -1235,26 +1358,25 @@ function profile() {
 
   pane.innerHTML = `
     <div class="row">
-      <strong>Tiến độ trên máy</strong>
+      <strong>Hồ sơ học tập</strong>
       <button onclick="pane.close()">Đóng</button>
     </div>
-    <p>Tiến độ chỉ lưu trong trình duyệt này. Để đổi thiết bị, hãy xuất JSON rồi nhập trên máy mới.</p>
+    <h2 style="margin:18px 0"><i class="avatar">C</i>Sinh viên CCD</h2>
     <progress value="${doneAll}" max="${D.length}"></progress>
     <footer>${doneAll} / ${D.length} đã học (Chương 1 – ${CHAPTERS.length})</footer>
     <p>${okAll} câu đúng · ${pct}% chính xác · Điểm trung bình ${avg}</p>
-
+    <p class="mut" style="font-size:13px">Toàn bộ tiến độ, câu sai, câu đã lưu và lịch sử thi thử đang được lưu tự động trên trình duyệt này. Bạn có thể xuất file sao lưu để chuyển sang máy khác.</p>
     <div style="display:grid;gap:8px;margin-top:16px">
       <button class="authlink" onclick="exportBackup()">Xuất file sao lưu tiến độ (.json)</button>
       <button onclick="importBackup()">Khôi phục tiến độ từ file (.json)</button>
-      ${oldFiles()}
-      <button class="btn-danger" onclick="resetProgress()">Xóa tiến độ hiện tại</button>
+      <button class="btn-danger" onclick="resetProgress()">Xóa toàn bộ tiến độ học tập</button>
     </div>
   `;
-  if(!pane.open)pane.showModal();
+  pane.showModal();
 }
 
-function exportBackup(data=s) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(s, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `ccd-study-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1263,7 +1385,6 @@ function exportBackup(data=s) {
 }
 
 function importBackup() {
-
   const inp = document.createElement("input");
   inp.type = "file";
   inp.accept = ".json,application/json";
@@ -1273,14 +1394,10 @@ function importBackup() {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-
         const obj = JSON.parse(reader.result);
-        const next=validateBackup(obj);
-        if(!confirm("Nhập "+Object.keys(next.ans).length+" câu đã học và thay tiến độ hiện tại trên trình duyệt này?"))return;
-        const before=s;s=next;
-        if(save()===false){s=before;alert("Không thể ghi bản mới. Hãy xuất JSON hiện tại trước khi tải lại.");return}
-        stopTimer();active=null;
+        s = Object.assign(defaultState(), obj);
         document.body.classList.toggle("dark", !!s.dark);
+        save();
         document.getElementById("pane").close();
         go(tab);
         alert("Đã khôi phục tiến độ học tập thành công!");
@@ -1294,8 +1411,7 @@ function importBackup() {
 }
 
 function resetProgress() {
-  if (!confirm("Bạn chắc chắn muốn xóa tiến độ hiện tại, câu đã lưu và lịch sử?")) return;
-
+  if (!confirm("Bạn chắc chắn muốn xóa toàn bộ tiến độ, câu đã lưu và lịch sử?")) return;
   const keepDark = s.dark;
   s = defaultState();
   s.dark = keepDark;
@@ -1452,7 +1568,6 @@ if (!CAN_PUSH_PATH) {
 
 // Init app from current URL
 applyRouteFromLocation(true);
-
 </script>
 </body>
 </html>
